@@ -1,3 +1,36 @@
+## [2.3.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.2.0...v2.3.0) - 2026-11-01
+
+### 🚀 Features
+
+- *(renovate)* Add grouping for GitHub Actions updates in Renovate config ([7c95ec2](https://github.com/DragonBishop/python-copier-template-ds/commit/7c95ec25af500c2c2049465484b37865a15f112e))
+
+### 📦 Dependencies
+
+- *(deps)* Update github actions ([22c2c44](https://github.com/DragonBishop/python-copier-template-ds/commit/22c2c4462810a2b7631f9e7f9b02d2f5f3643b0e))
+  - `astral-sh/setup-uv` v7.6.0@37802ad → v10.3.2@07a047e
+  - `actions/setup-python` v7.0.0@5fda3b9 → v7.1.0@6d4fd22
+  - `semgrep/semgrep` 1.181.0 → 1.182.1
+  - `MishaKav/pytest-coverage-comment` v1.12.3@9ee59af → v1.12.5@93af7d8
+  - `pypa/gh-action-pypi-publish` v1.14.2@dc37677 → v1.14.3@7245906
+- *(deps)* Update dependency ipykernel to v7 ([bb9d551](https://github.com/DragonBishop/python-copier-template-ds/commit/bb9d551253676bcf4ea9facf7e8c818c912fa794))
+  - `ipykernel` 6.31.0 → 7.4.0
+- *(deps)* Update template dependencies ([9cf9c4a](https://github.com/DragonBishop/python-copier-template-ds/commit/9cf9c4a23ec58b81730f2444667c9b91999b789a))
+  - `astral-sh/ruff-pre-commit` v0.17.0 → v0.17.2
+  - `rvben/rumdl-pre-commit` v0.2.79 → v0.3.0
+  - `prek` 0.5.5 → 0.5.7
+  - `ruff` 0.17.0 → 0.17.2
+- *(deps)* Lock file maintenance ([fb21ad2](https://github.com/DragonBishop/python-copier-template-ds/commit/fb21ad274e70f83b54c53f06f758da7802538c6a))
+  - `beartype` 0.22.9 → 0.23.1
+  - `copier` 9.17.2 → 9.19.1
+  - `dunamai` 1.26.2 → 1.26.3
+  - `funcy` 2.0 → 2.1
+  - `markupsafe` 3.0.3 → 3.0.4
+  - `platformdirs` 4.11.5 → 4.13.5
+  - `pydantic` 2.13.5 → 2.14.1
+  - `pydantic-core` 2.46.5 → 2.50.1
+  - `rumdl` 0.2.62 → 0.3.0
+  - `wcwidth` 0.8.3 → 0.9.4
+
 ## [2.2.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.1.0...v2.2.0) - 2026-10-23
 
 ### 🚀 Features
