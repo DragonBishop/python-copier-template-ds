@@ -1,3 +1,22 @@
+## [2.3.1](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.3.0...v2.3.1) - 2026-11-15
+
+### 🐛 Bug Fixes
+
+- Improve validation and help text for project_name and module_name in copier.yml ([9333d39](https://github.com/DragonBishop/python-copier-template-ds/commit/9333d3952ca2e410ec2434b14e59ec812dea91f3))
+
+### 📦 Dependencies
+
+- *(deps)* Update template dependencies ([14b3728](https://github.com/DragonBishop/python-copier-template-ds/commit/14b37282f6b220c74361401cf894a277063cf138))
+  - `astral-sh/ruff-pre-commit` v0.17.2 → v0.17.4
+  - `rvben/rumdl-pre-commit` v0.3.0 → v0.3.2
+  - `pytest` 9.1.1 → 9.2.0
+  - `prek` 0.5.7 → 0.5.10
+  - `ruff` 0.17.2 → 0.17.4
+- *(deps)* Update github actions ([f597b9d](https://github.com/DragonBishop/python-copier-template-ds/commit/f597b9df27fbb42e8d8d7b3c7916933570d994dc))
+  - `astral-sh/setup-uv` v10.3.2@07a047e → v10.3.3@68559e9
+  - `semgrep/semgrep` 1.182.1 → 1.184.0
+  - `MishaKav/pytest-coverage-comment` v1.12.5@93af7d8 → v1.13.0@9516bf7
+
 ## [2.3.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.2.0...v2.3.0) - 2026-11-01
 
 ### 🚀 Features
