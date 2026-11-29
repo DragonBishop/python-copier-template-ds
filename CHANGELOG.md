@@ -1,3 +1,24 @@
+## [2.4.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.3.1...v2.4.0) - 2026-11-29
+
+### 🚀 Features
+
+- Add an option to publish a container image ([dd73fb9](https://github.com/DragonBishop/python-copier-template-ds/commit/dd73fb933226dfd24766c59fdc3a56cc195dddd5))
+
+### 🐛 Bug Fixes
+
+- End changelogs with one newline and drop checkout credentials in publish.yml ([f9f3e9f](https://github.com/DragonBishop/python-copier-template-ds/commit/f9f3e9f0f6a4a16c2e21e0b7d70990a035bb5a95))
+
+### 📦 Dependencies
+
+- *(deps)* Update template dependencies ([7c6bb6e](https://github.com/DragonBishop/python-copier-template-ds/commit/7c6bb6e040d6d86a1ab9e87810982c645300ee61))
+  - `astral-sh/ruff-pre-commit` v0.17.4 → v0.17.5
+  - `rvben/rumdl-pre-commit` v0.3.2 → v0.3.4
+  - `prek` 0.5.10 → 0.5.11
+  - `ruff` 0.17.4 → 0.17.5
+- *(deps)* Update github actions ([b8ccb0a](https://github.com/DragonBishop/python-copier-template-ds/commit/b8ccb0a6712a65c5127e7202fc7797d82d975824))
+  - `semgrep/semgrep` 1.184.0 → 1.185.0
+  - `MishaKav/pytest-coverage-comment` v1.13.0@9516bf7 → v1.13.1@4cfb48e
+
 ## [2.3.1](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.3.0...v2.3.1) - 2026-11-15
 
 ### 🐛 Bug Fixes
