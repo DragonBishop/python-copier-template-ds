@@ -54,6 +54,7 @@ tooling:
     "Renovate: dependency PRs (needs the Renovate app)": renovate
     "Semgrep: scanning (needs Actions + SEMGREP_APP_TOKEN)": semgrep
     "PyPI: publish on release (needs Releases)": pypi
+    "Container image: publish to ghcr.io on release (needs Releases)": image
   default: >-
     {% set enabled = {
       'github_actions': github_actions | default(true),
@@ -64,12 +65,13 @@ tooling:
     } %}
     {{ enabled.items() | selectattr('1') | map(attribute='0') | list | tojson }}
   validator: >-
-    {% set requires = {'releases': 'github_actions', 'semgrep': 'github_actions', 'pypi': 'releases'} %}
+    {% set requires = {'releases': 'github_actions', 'semgrep': 'github_actions', 'pypi': 'releases', 'image': 'releases'} %}
     {% for option, required in requires.items() if option in tooling and required not in tooling %}
     {{ option }} needs {{ required }}.
     {% endfor %}
 
 _skip_if_exists:
+  - "Containerfile"
   - "README.md"
   - "notebooks/**"
   - "reports/**"
