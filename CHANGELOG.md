@@ -1,3 +1,15 @@
+## [2.4.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.3.1...v2.4.0) - 2026-11-29
+
+### 🚀 Features
+
+- Add an option to publish a container image ([1573059](https://github.com/DragonBishop/python-copier-template-ds/commit/1573059d631497f26c19b6b422baa7ccc6f151d8))
+
+### 🐛 Bug Fixes
+
+- *(deps)* Update template dependencies ([51f3d40](https://github.com/DragonBishop/python-copier-template-ds/commit/51f3d4066da4bff45795f7f82a1c24b94a7e47ac))
+- *(deps)* Update github actions ([1b5b688](https://github.com/DragonBishop/python-copier-template-ds/commit/1b5b6887fca15c25e8067fcc3d4cec676957dc32))
+- End changelogs with one newline and drop checkout credentials in publish.yml ([4f40f9f](https://github.com/DragonBishop/python-copier-template-ds/commit/4f40f9f4494ef7128ede44a736329ac8f7d51830))
+
 ## [2.3.1](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.3.0...v2.3.1) - 2026-11-15
 
 ### 🐛 Bug Fixes
