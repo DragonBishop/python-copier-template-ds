@@ -1,3 +1,9 @@
+## [2.4.1](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.4.0...v2.4.1) - 2026-11-29
+
+### 🐛 Bug Fixes
+
+- Bump the minor version for breaking changes before 1.0.0 ([68d7bd5](https://github.com/DragonBishop/python-copier-template-ds/commit/68d7bd572d3fd6329ff54527caf0479d9c6716d7))
+
 ## [2.4.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.3.1...v2.4.0) - 2026-11-29
 
 ### 🚀 Features
