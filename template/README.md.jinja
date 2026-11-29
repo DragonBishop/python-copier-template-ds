@@ -18,6 +18,9 @@ Brief description of the project, its purpose, and the main problem it solves.
 * [Usage](#usage)
 * [Methodology](#methodology)
 * [Key Insights & Results](#results)
+{% if 'image' in tooling -%}
+* [Container Image](#container-image)
+{% endif -%}
 {% if 'semgrep' in tooling -%}
 * [Security Scanning](#security-scanning)
 {% endif -%}
@@ -40,6 +43,9 @@ Brief description of the project, its purpose, and the main problem it solves.
 ## Directory Structure
 
 ```text
+{% if 'image' in tooling -%}
+├── Containerfile           # Container image, published to ghcr.io on release
+{% endif -%}
 ├── justfile                # Command runner recipes (setup, tests, etc.)
 {% if 'notebooks' in structure -%}
 ├── notebooks               # Jupyter notebooks
@@ -138,6 +144,14 @@ uv run python -m {{ module_name }}.models.train_model
 
 *Summarize the final results of the {{ 'analysis or model' if modeling else 'analysis' }}. Include key metrics, business insights, and potentially a visual representation{% if 'reports' in structure %} (e.g., a link to {{ 'a confusion matrix or feature importance plot' if modeling else 'a chart' }} in `reports/`){% endif %}.*
 
+{% if 'image' in tooling -%}
+## Container Image
+
+Each published release builds `Containerfile` and pushes `ghcr.io/<owner>/<repository>:<version>` (`.github/workflows/image.yml`). The image holds the package in `/app/.venv`, on `PATH`, and runs as UID 1000.
+
+GitHub creates the package as private. To let anyone pull it, set its visibility to public in the package's settings once.
+
+{% endif -%}
 {% if 'semgrep' in tooling -%}
 ## Security Scanning
 
