@@ -11,6 +11,9 @@
   "github-actions": {
     "managerFilePatterns": ["/^template/\\.github/.+\\.ya?ml(\\.jinja|\\{% endif %\\})?$/"]
   },
+  "dockerfile": {
+    "managerFilePatterns": ["/^template/.*Containerfile.*\\.jinja$/"]
+  },
   "customManagers": [
     {
       "description": "PyPI pins in the template pyproject (\"pkg>=X.Y.Z\")",
