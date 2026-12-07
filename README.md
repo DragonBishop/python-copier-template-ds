@@ -20,6 +20,7 @@ copier copy https://github.com/DragonBishop/python-copier-template-ds.git path/t
   * [uv](#uv)
   * [nbwipers](#nbwipers)
   * [pytest](#pytest)
+  * [bats](#bats)
   * [prek](#prek)
   * [Github Actions](#github-actions)
   * [Commits and PRs](#commits-and-prs)
@@ -39,7 +40,7 @@ These `copier.yml` questions shape the generated project's structure:
 | `module_name` | `str` | snake_case `project_name` | Asked only when the snake_case form isn't a valid module name, e.g. `2026_oil_crisis`. Lowercase letters, digits, and underscores, not starting with a digit. |
 | `structure` | multi-select | `data`, `visualization`, `notebooks`, `reports` | `data`/`visualization`/`features`/`models` add subpackages to `src/{{module_name}}/`; `features` or `models` switch the README to data-science wording. `notebooks` adds starter notebooks; `reports` adds a write-up, cleaning log, and `figures/`. |
 | `python_version` | `str` | `3.14.7` | Pinned in `.python-version` and `requires-python`. |
-| `tooling` | multi-select | `github_actions`, `releases`, `rumdl`, `renovate` | `github_actions`: lint/test workflows. `releases`: release-please + git-cliff, plus commit lint ([Commits and PRs](#commits-and-prs)). `rumdl`: markdown linting. `renovate`: weekly dependency PRs ([Renovate app](https://github.com/apps/renovate) required; Python patches only). `semgrep`: Semgrep scan on pushes, PRs, and manual runs with your Semgrep AppSec Platform policies (`SEMGREP_APP_TOKEN` secret required). `pypi`: publishes to PyPI when a release is published. `image`: adds a `Containerfile` and pushes its image to ghcr.io when a release is published. `releases` and `semgrep` need `github_actions`; `pypi` and `image` need `releases`. |
+| `tooling` | multi-select | `github_actions`, `releases`, `rumdl`, `renovate` | `github_actions`: lint/test workflows. `releases`: release-please + git-cliff, plus commit lint ([Commits and PRs](#commits-and-prs)). `rumdl`: markdown linting. `renovate`: weekly dependency PRs ([Renovate app](https://github.com/apps/renovate) required; Python patches only). `semgrep`: Semgrep scan on pushes, PRs, and manual runs with your Semgrep AppSec Platform policies (`SEMGREP_APP_TOKEN` secret required). `pypi`: publishes to PyPI when a release is published. `image`: adds a `Containerfile` and pushes its image to ghcr.io when a release is published. `bats`: adds `bats/justfile.bats` and `just test-bats` ([bats](#bats)). `releases` and `semgrep` need `github_actions`; `pypi` and `image` need `releases`. |
 
 `Containerfile`, `notebooks/`, `reports/`, `src/`, and `tests/` are one-time scaffolding: `copier update` won't re-create or overwrite them once they exist.
 
@@ -90,6 +91,14 @@ uv run nbwipers install local
 
 `pytest` runs the unit tests with coverage.
 
+### [bats](https://github.com/bats-core/bats-core)
+
+With `bats` in `tooling`, `bats/justfile.bats` runs the `justfile` recipes in a temporary copy of the project and checks the results. Install bats 1.5 or later, then run
+
+```shell
+just test-bats
+```
+
 ### [prek](https://github.com/j178/prek)
 
 `prek` runs checks on your files before each commit. It's a Rust reimplementation of [pre-commit](https://github.com/pre-commit/pre-commit) and reads the same `.pre-commit-config.yaml` format. Set it up with
@@ -102,7 +111,7 @@ The configuration is stored in `.pre-commit-config.yaml`, and includes basic fil
 
 ### Github Actions
 
-Optional GitHub workflows: a `lint` job that runs `ruff check` and `ruff format --check` and a `tests` job that runs `pytest` (`github_actions`); a `release` workflow that versions with [release-please](https://github.com/googleapis/release-please) and commits a [git-cliff](https://github.com/orhun/git-cliff) `CHANGELOG.md` onto each release PR (`releases`); a Semgrep scan (`semgrep`); and an `image` workflow that builds `Containerfile` and pushes `ghcr.io/<owner>/<repo>:<version>` on each published release (`image`). `.yaml` issue templates are included.
+Optional GitHub workflows: a `lint` job that runs `ruff check` and `ruff format --check` and a `tests` job that runs `pytest`, plus `just test-bats` with `bats` (`github_actions`); a `release` workflow that versions with [release-please](https://github.com/googleapis/release-please) and commits a [git-cliff](https://github.com/orhun/git-cliff) `CHANGELOG.md` onto each release PR (`releases`); a Semgrep scan (`semgrep`); and an `image` workflow that builds `Containerfile` and pushes `ghcr.io/<owner>/<repo>:<version>` on each published release (`image`). `.yaml` issue templates are included.
 
 The `release` workflow authenticates release-please with a GitHub App: install a GitHub App with `Contents: Read and write` and `Pull requests: Read and write` permissions on the generated repo, then set two repository secrets: `RELEASE_PLEASE_APP_CLIENT_ID` and `RELEASE_PLEASE_APP_PRIVATE_KEY`.
 
@@ -110,7 +119,7 @@ The `release` workflow authenticates release-please with a GitHub App: install a
 
 A generated project's PRs must pass these checks:
 
-* **`lint` and `tests`** (`github_actions`): ruff and pytest must pass. With `releases`, `tests` is skipped on release-please PRs that only change version files and `CHANGELOG.md`.
+* **`lint` and `tests`** (`github_actions`): ruff and pytest must pass, plus the justfile tests with `bats`. With `releases`, `tests` is skipped on release-please PRs that only change version files and `CHANGELOG.md`.
 * **Commit lint** (`releases`): every non-merge commit subject in the PR must be a [Conventional Commit](https://www.conventionalcommits.org/), `type(scope)!: description`, with `type` one of `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, or `revert`. release-please versions from the same messages: `feat` bumps the minor version, `fix` the patch, and `!` or a `BREAKING CHANGE:` footer the major. Renovate (`renovate`) writes semantic `chore(deps)` commits, so its PRs pass.
 * **Semgrep** (`semgrep`): any finding fails the PR.
 
@@ -137,7 +146,7 @@ which installs [Copier](https://github.com/copier-org/copier), [copier-template-
 * `uv run yamllint .` lints this repository's own YAML: workflows, issue templates, and `copier.yml`.
 * `uv run j2lint template -i jinja-statements-delimiter single-statement-per-line jinja-statements-indentation` lints the Jinja templates under `template/`.
 
-CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, plus renders every `ctt.toml` variant and runs `ruff`/`pytest` against the rendered output. `semgrep.yml` scans the repo on PRs, pushes to `main`, and manual runs.
+CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, plus renders every `ctt.toml` variant and runs `ruff`/`pytest` against the rendered output, plus `just test-bats` in variants with `bats`. `semgrep.yml` scans the repo on PRs, pushes to `main`, and manual runs.
 
 ---
 
@@ -148,7 +157,7 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
 │   ├── ISSUE_TEMPLATE/                          # Bug/documentation/feature/tech-debt issue forms
 │   └── workflows/
 │       ├── lint.yml                             # rumdl + yamllint + j2lint on this repo's own files
-│       ├── test-template.yml                    # renders every ctt.toml variant, then ruff/pytest against each
+│       ├── test-template.yml                    # renders every ctt.toml variant, then ruff/pytest/bats against each
 │       ├── semgrep.yml                          # Semgrep scan on pushes, PRs, and manual runs
 │       └── release.yml                          # commit lint + release-please + git-cliff changelog
 ├── template/                                    # _subdirectory in copier.yml; everything Copier renders
@@ -162,6 +171,8 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
 │   │       ├── {% if 'semgrep' in tooling %}semgrep.yml{% endif %}
 │   │       ├── {% if 'pypi' in tooling %}publish.yml{% endif %}
 │   │       └── {% if 'image' in tooling %}image.yml{% endif %}
+│   ├── {% if 'bats' in tooling %}bats{% endif %}/
+│   │   └── justfile.bats.jinja
 │   ├── {% if 'image' in tooling %}Containerfile{% endif %}.jinja
 │   ├── {% if 'releases' in tooling %}cliff.toml{% endif %}
 │   ├── {% if 'releases' in tooling %}release-please-config.json{% endif %}.jinja
@@ -206,13 +217,14 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
 * **`.github/`**
   * **`ISSUE_TEMPLATE/`**: Issue templates for bug reports, documentation updates, feature proposals, and technical-debt resolution.
   * **`workflows/lint.yml`**: Lints this repository's own files. Runs `rumdl` for markdown, `yamllint` for YAML, and `j2lint` for the Jinja templates under `template/`.
-  * **`workflows/test-template.yml`**: Renders every `ctt.toml` variant, then runs `ruff format --check`, `ruff check`, and `pytest` against each rendered output.
+  * **`workflows/test-template.yml`**: Renders every `ctt.toml` variant, then runs `ruff format --check`, `ruff check`, and `pytest` against each rendered output, plus `just test-bats` in variants with `bats`.
   * **`workflows/semgrep.yml`**: Runs `semgrep ci` on pushes, PRs, and manual runs with the `SEMGREP_APP_TOKEN` secret.
   * **`workflows/release.yml`**: Lints each PR commit against Conventional Commits. On push, `release-please` opens or updates a release PR, and `git-cliff` commits this repo's own `CHANGELOG.md` onto that PR's branch.
 * **`template/`**: The Copier source tree. A path wrapped in `{% if %}`/`{% endif %}` is included when its condition holds, and `{{ variable }}` names are filled in, both from the answers in [Template Options](#template-options).
   * **`{{ _copier_conf.answers_file }}.jinja`**: Renders `.copier-answers.yml` into the generated project, recording the answers used for later `copier update` runs.
   * **`.github/ISSUE_TEMPLATE/`**: Copied into the generated project as-is.
-  * **`.github/{% if 'github_actions' in tooling %}workflows{% endif %}/`**: Only included when `tooling` has `github_actions`. `lint.yml` runs ruff; `tests.yml.jinja` runs pytest with coverage. `release.yml` (with `releases`) runs commit lint plus release-please, with git-cliff committing `CHANGELOG.md` onto the release PR. `semgrep.yml` (with `semgrep`) runs `semgrep ci` on pushes, PRs, and manual runs with the `SEMGREP_APP_TOKEN` secret. `publish.yml` (with `pypi`) publishes to PyPI on release. `image.yml` (with `image`) builds `Containerfile` and pushes it to ghcr.io on release.
+  * **`.github/{% if 'github_actions' in tooling %}workflows{% endif %}/`**: Only included when `tooling` has `github_actions`. `lint.yml` runs ruff; `tests.yml.jinja` runs pytest with coverage, plus `just test-bats` with `bats`. `release.yml` (with `releases`) runs commit lint plus release-please, with git-cliff committing `CHANGELOG.md` onto the release PR. `semgrep.yml` (with `semgrep`) runs `semgrep ci` on pushes, PRs, and manual runs with the `SEMGREP_APP_TOKEN` secret. `publish.yml` (with `pypi`) publishes to PyPI on release. `image.yml` (with `image`) builds `Containerfile` and pushes it to ghcr.io on release.
+  * **`{% if 'bats' in tooling %}bats{% endif %}/`**: Tests for the `justfile` recipes, only included when `tooling` has `bats`.
   * **`{% if 'image' in tooling %}Containerfile{% endif %}.jinja`**: Installs the package and its locked dependencies into `/app/.venv` on a `python:<python_version>-slim` base, removes pip, and runs as UID 1000. Renovate bumps its base images.
   * **`{% if 'releases' in tooling %}cliff.toml{% endif %}`**, **`{% if 'releases' in tooling %}release-please-config.json{% endif %}.jinja`**, **`{% if 'releases' in tooling %}.release-please-manifest.json{% endif %}`**: Changelog and release-please config for the generated project, only included when `tooling` has `releases`. Uses `release-type: python`, which bumps `__version__` in the module's `__init__.py`.
   * **`{% if 'renovate' in tooling %}renovate.json{% endif %}`**: Renovate config for the generated project, only included when `tooling` has `renovate`. Enables the `pre-commit` manager (off by default in Renovate), weekly lock-file maintenance, and semantic `chore(deps)` commits. Turns off the `copier` manager, so template updates come only from running `copier update`. Renovate also skips template-owned base dependencies (`ipykernel`, `nbwipers`, `prek`, `pytest`, `pytest-cov`, and `ruff`) downstream; update those in this template and propagate them with Copier. All GitHub Actions updates, including major versions and SHA digest updates, share one weekly PR. For other dependencies, `group:allNonMajor` puts minor and patch updates in one PR and leaves each major update in its own.
@@ -224,7 +236,7 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
   * **`pyproject.toml.jinja`** sets `exclude-newer = "7 days"` under `[tool.uv]`, a supply-chain cooldown; the generated `renovate.json` matches it with `minimumReleaseAge`.
   * **`justfile.jinja`**, **`.pre-commit-config.yaml.jinja`**, **`pyproject.toml.jinja`**, **`.python-version.jinja`**, **`.gitignore.jinja`**, **`.gitattributes`**: Generated project's root-level tooling config.
 * **`copier.yml`**: The questions and defaults documented in [Template Options](#template-options).
-* **`ctt.toml`**: [copier-template-tester](https://github.com/KyleKing/copier-template-tester) scenarios: `ci` (every `tooling` option), `no-ci` (no `tooling`), `no-notebooks`, `data-science` (every `structure` option, PyPI publishing with only the tooling it requires), and `minimal` (nothing selected). Rendered into `.ctt/` by `uv run ctt`.
+* **`ctt.toml`**: [copier-template-tester](https://github.com/KyleKing/copier-template-tester) scenarios: `ci` (every `tooling` option), `no-ci` (no `tooling`), `no-notebooks` (with `bats`), `data-science` (every `structure` option, PyPI publishing with only the tooling it requires), and `minimal` (nothing selected). Rendered into `.ctt/` by `uv run ctt`.
 * **`cliff.toml`**, **`release-please-config.json`**, **`.release-please-manifest.json`**: This repository's own git-cliff and release-please configuration. Uses `release-type: simple`, with `toml` `extra-files` entries for `pyproject.toml`'s `version` and this repository's `uv.lock` entry.
 * **`.yamllint.yml`**: `yamllint` config for this repository's own YAML.
 * **`pyproject.toml`**, **`.python-version`**, **`uv.lock`**: This repository's own dev-tooling environment: `copier`, `copier-template-tester`, `rumdl`, `yamllint`, and `j2lint`. See [Development](#development).

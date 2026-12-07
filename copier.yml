@@ -55,6 +55,7 @@ tooling:
     "Semgrep: scanning (needs Actions + SEMGREP_APP_TOKEN)": semgrep
     "PyPI: publish on release (needs Releases)": pypi
     "Container image: publish to ghcr.io on release (needs Releases)": image
+    "bats: justfile tests (needs bats installed)": bats
   default: >-
     {% set enabled = {
       'github_actions': github_actions | default(true),

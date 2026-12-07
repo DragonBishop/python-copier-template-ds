@@ -22,6 +22,8 @@ jobs:
           python-version-file: ".python-version"
       - name: Install dev tools
         run: uv sync --group dev --frozen
+      - name: Install bats and just
+        run: sudo apt-get update && sudo apt-get install -y bats just
       - name: Render template variants
         run: uv run ctt --continue-on-error
       - name: Lint + test each rendered variant
@@ -36,6 +38,10 @@ jobs:
               uv run ruff check --output-format=github .
               uv sync --all-extras --all-groups
               uv run pytest
+              if grep -q '^test-bats:' justfile; then
+                git init -q -b main
+                just test-bats
+              fi
             )
             echo "::endgroup::"
           done
