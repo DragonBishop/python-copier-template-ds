@@ -1,3 +1,9 @@
+## [2.5.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.4.2...v2.5.0) - 2026-12-07
+
+### 🚀 Features
+
+- Add an option to test the justfile with bats ([e4e9433](https://github.com/DragonBishop/python-copier-template-ds/commit/e4e94335e3d74c8d5aebddde5c545afda5b973e7))
+
 ## [2.4.2](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.4.1...v2.4.2) - 2026-12-07
 
 ### 🐛 Bug Fixes
