@@ -1,0 +1,100 @@
+#!/usr/bin/env bats
+# Runs the real recipes in a throwaway copy of this project, never in the working tree.
+
+bats_require_minimum_version 1.5.0
+
+setup() {
+  export GIT_CONFIG_GLOBAL=/dev/null
+  export GIT_AUTHOR_NAME=bats GIT_AUTHOR_EMAIL=bats@example.invalid
+  export GIT_COMMITTER_NAME=bats GIT_COMMITTER_EMAIL=bats@example.invalid
+  unset VIRTUAL_ENV
+
+  project="$BATS_TEST_TMPDIR/project"
+  mkdir "$project"
+  cd "$BATS_TEST_DIRNAME/.."
+  git ls-files -z --cached --others --exclude-standard |
+    while IFS= read -r -d '' file; do
+      [ -e "$file" ] || continue
+      mkdir -p "$project/$(dirname "$file")"
+      cp -P "$file" "$project/$file"
+    done
+  cd "$project"
+  [ -f justfile ]
+}
+
+@test "install creates a missing lock file and installs the package from src" {
+  rm -f uv.lock
+  just install
+  [ -s uv.lock ]
+  run -0 .venv/bin/python -c 'import {{ module_name }}; print({{ module_name }}.__file__)'
+  [ "$output" = "$(pwd -P)/src/{{ module_name }}/__init__.py" ]
+}
+
+@test "install refuses a stale lock file and update repairs it" {
+  just install
+  uv add --frozen iniconfig
+  cp uv.lock before.lock
+
+  run ! just install
+  cmp uv.lock before.lock
+
+  just update
+  run ! cmp -s uv.lock before.lock
+  just install
+}
+
+@test "setup installs a pre-commit hook that blocks a broken commit" {
+  just setup
+  [ "$(git symbolic-ref --short HEAD)" = main ]
+  git add -A
+  git commit -q --no-verify -m baseline
+  baseline=$(git rev-parse HEAD)
+
+  echo 'def broken(:' > src/{{ module_name }}/bats_probe.py
+  git add src/{{ module_name }}/bats_probe.py
+  run ! git commit -m broken
+  [[ "$output" == *bats_probe.py* ]]
+  [ "$(git rev-parse HEAD)" = "$baseline" ]
+
+  printf '"""Probe."""\n' > src/{{ module_name }}/bats_probe.py
+  git add src/{{ module_name }}/bats_probe.py
+  git commit -m fixed
+  [ "$(git rev-parse HEAD^)" = "$baseline" ]
+}
+{%- if 'notebooks' in structure %}
+
+@test "setup installs a git filter that strips notebook outputs" {
+  just setup
+  cat > notebooks/bats_probe.ipynb <<'NOTEBOOK'
+{"cells": [{"cell_type": "code", "execution_count": 7, "id": "probe", "metadata": {},
+  "outputs": [{"name": "stdout", "output_type": "stream", "text": ["secret-output\n"]}],
+  "source": ["print('kept-source')"]}],
+ "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
+NOTEBOOK
+  git add notebooks/bats_probe.ipynb
+
+  run -0 git show :notebooks/bats_probe.ipynb
+  [[ "$output" == *kept-source* ]]
+  [[ "$output" != *secret-output* ]]
+  grep -q secret-output notebooks/bats_probe.ipynb
+}
+{%- endif %}
+
+@test "test-cov reports measured coverage and fails when a test fails" {
+  just install
+  rm -rf tests
+  mkdir tests
+  printf 'def called():\n    return 1\n\n\ndef uncalled():\n    return 2\n' > src/{{ module_name }}/bats_probe.py
+  printf 'from {{ module_name }}.bats_probe import called\n\n\ndef test_probe():\n    assert called() == 1\n' > tests/test_probe.py
+
+  just test-cov
+  [ -s coverage.xml ]
+  [ -s htmlcov/index.html ]
+  run -0 sed -n '/^SF:.*bats_probe\.py$/,/^end_of_record$/p' lcov.info
+  [[ "$output" == *"DA:2,1"* ]]
+  [[ "$output" == *"DA:6,0"* ]]
+
+  printf 'def test_probe():\n    assert False\n' > tests/test_probe.py
+  run ! just test-cov
+  [[ "$output" == *"1 failed"* ]]
+}

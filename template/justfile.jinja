@@ -14,6 +14,12 @@ setup: install git-setup
 # run test coverage and create
 test-cov:
   uv run pytest --cov=src/{{ module_name }} --cov-report=lcov:lcov.info --cov-report=term-missing --cov-report html --cov-report xml
+{%- if 'bats' in tooling %}
+
+# test the justfile recipes in a throwaway copy of the project
+test-bats:
+  bats bats
+{%- endif %}
 
 # update packages and uv lock file
 update:
