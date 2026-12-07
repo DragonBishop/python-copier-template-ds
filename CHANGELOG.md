@@ -1,3 +1,21 @@
+## [2.4.2](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.4.1...v2.4.2) - 2026-12-07
+
+### 🐛 Bug Fixes
+
+- Update renovate configuration to disable copier manager and manage base dependencies ([74a21d9](https://github.com/DragonBishop/python-copier-template-ds/commit/74a21d93c279bd75ae42fe69c0aee3f1af68efe9))
+
+### 📦 Dependencies
+
+- *(deps)* Update template dependencies ([9693c2c](https://github.com/DragonBishop/python-copier-template-ds/commit/9693c2cfd26223a5fc85a837d0d2f4b1e502c306))
+  - `astral-sh/ruff-pre-commit` v0.17.5 → v0.17.6
+  - `rvben/rumdl-pre-commit` v0.3.4 → v0.3.8
+  - `prek` 0.5.11 → 0.5.12
+  - `ruff` 0.17.5 → 0.17.6
+- *(deps)* Update github actions ([0ea5209](https://github.com/DragonBishop/python-copier-template-ds/commit/0ea52097a7509330193f4db4069b365e85772fcd))
+  - `astral-sh/setup-uv` v10.3.3@68559e9 → v10.4.0@1db35dd
+  - `actions/create-github-app-token` v3.3.0@64ab729 → v3.4.0@f418cff
+  - `semgrep/semgrep` 1.185.0 → 1.187.0
+
 ## [2.4.1](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.4.0...v2.4.1) - 2026-11-29
 
 ### 🐛 Bug Fixes
