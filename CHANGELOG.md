@@ -1,3 +1,11 @@
+## [2.4.2](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.4.1...v2.4.2) - 2026-12-07
+
+### 🐛 Bug Fixes
+
+- *(deps)* Update template dependencies ([0d87d10](https://github.com/DragonBishop/python-copier-template-ds/commit/0d87d10bd08bf41d435ef3d446b285564580754e))
+- Update renovate configuration to disable copier manager and manage base dependencies ([eba22ae](https://github.com/DragonBishop/python-copier-template-ds/commit/eba22ae632461b80866a3344864096c0598a0478))
+- *(deps)* Update github actions ([9d41cb2](https://github.com/DragonBishop/python-copier-template-ds/commit/9d41cb2e194a8dedaa67a3908f578fd6b122cb6e))
+
 ## [2.4.1](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.4.0...v2.4.1) - 2026-11-29
 
 ### 🐛 Bug Fixes
