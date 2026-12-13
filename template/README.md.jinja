@@ -43,9 +43,6 @@ Brief description of the project, its purpose, and the main problem it solves.
 ## Directory Structure
 
 ```text
-{% if 'bats' in tooling -%}
-├── bats                    # Justfile tests, run with `just test-bats`
-{% endif -%}
 {% if 'image' in tooling -%}
 ├── Containerfile           # Container image, published to ghcr.io on release
 {% endif -%}
@@ -68,6 +65,9 @@ Brief description of the project, its purpose, and the main problem it solves.
 │       {{ '└──' if loop.last else '├──' }} {{ name }}{{ ' ' * (16 - name | length) }}# {{ desc }}
 {% endfor -%}
 ├── tests                   # Unit tests and integration tests
+{% if 'bats' in tooling -%}
+│   ├── bats                # Justfile tests, run with `just test-bats`
+{% endif -%}
 │   ├── __init__.py
 │   └── test_example.py
 └── README.md               # The top-level README for developers using this project.
