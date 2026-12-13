@@ -120,7 +120,7 @@ The `release` workflow authenticates release-please with a GitHub App: install a
 A generated project's PRs must pass these checks:
 
 * **`lint` and `tests`** (`github_actions`): ruff and pytest must pass, plus the justfile tests with `bats`. With `releases`, `tests` is skipped on release-please PRs that only change version files and `CHANGELOG.md`.
-* **Commit lint** (`releases`): every non-merge commit subject in the PR must be a [Conventional Commit](https://www.conventionalcommits.org/), `type(scope)!: description`, with `type` one of `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, or `revert`. release-please versions from the same messages: `feat` bumps the minor version, `fix` the patch, and `!` or a `BREAKING CHANGE:` footer the major. Renovate (`renovate`) writes semantic `build(deps)` commits, so its PRs pass.
+* **Commit lint** (`releases`): every non-merge commit subject in the PR must be a [Conventional Commit](https://www.conventionalcommits.org/), `type(scope)!: description`, with `type` one of `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, or `revert`. release-please versions from the same messages: `feat` bumps the minor version, `fix` the patch, and `!` or a `BREAKING CHANGE:` footer the major. Renovate (`renovate`) writes semantic `build(deps)` commits, so its PRs pass. `build(deps)` commits appear in the changelog's Dependencies section, one line per updated package, and do not cut a release on their own.
 * **Semgrep** (`semgrep`): any finding fails the PR.
 
 Squash merges replace a PR's commits with one commit titled after the PR, which the lint never checks. If you squash, give PRs Conventional Commit titles, or turn off squash merging:
