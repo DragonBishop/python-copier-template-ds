@@ -22,11 +22,7 @@ jobs:
           python-version-file: ".python-version"
       - name: Install dev tools
         run: uv sync --group dev --frozen
-      - name: lint markdown
-        run: uv run rumdl check .
-      - name: lint yaml
-        run: uv run yamllint .
-      - name: lint jinja templates
-        run: |
-          uv run j2lint template \
-            -i jinja-statements-delimiter single-statement-per-line jinja-statements-indentation
+      - name: Install just
+        run: sudo apt-get update && sudo apt-get install -y just
+      - name: Lint markdown, YAML and Jinja templates
+        run: just lint

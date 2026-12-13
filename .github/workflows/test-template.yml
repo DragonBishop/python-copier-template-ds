@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: "Set up Python"
@@ -24,29 +26,14 @@ jobs:
         run: uv sync --group dev --frozen
       - name: Install bats and just
         run: sudo apt-get update && sudo apt-get install -y bats just
-      - name: Render template variants
-        run: uv run ctt --continue-on-error
+      - name: Render, lint and test each template variant
+        env:
+          RUFF_OUTPUT_FORMAT: github
+        run: just test
       - name: Verify Renovate skips Copier template updates
         run: |
           for config in renovate.json .ctt/ci/renovate.json; do
             jq -e '.copier.enabled == false' "$config"
           done
-      - name: Lint + test each rendered variant
-        run: |
-          set -e
-          for dir in .ctt/*/; do
-            echo "::group::$dir"
-            (
-              cd "$dir"
-              uv sync --group lint
-              uv run ruff format --check --diff .
-              uv run ruff check --output-format=github .
-              uv sync --all-extras --all-groups
-              uv run pytest
-              if grep -q '^test-bats:' justfile; then
-                git init -q -b main
-                just test-bats
-              fi
-            )
-            echo "::endgroup::"
-          done
+      - name: Update a project from the latest release
+        run: just test-update

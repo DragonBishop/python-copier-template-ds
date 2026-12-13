@@ -133,20 +133,29 @@ gh api -X PATCH repos/{owner}/{repo} -F allow_squash_merge=false
 
 ## Development
 
-This repository's own dev tooling lives at the root. Set it up with
+The `justfile` at the root holds the commands for developing this template. Run `just` to list them. Set up the dev tools with
 
 ```shell
-uv sync --group dev
+just setup
 ```
 
 which installs [Copier](https://github.com/copier-org/copier), [copier-template-tester](https://github.com/KyleKing/copier-template-tester) (`ctt`), [rumdl](https://github.com/rvben/rumdl), [yamllint](https://github.com/adrienverge/yamllint), and [j2lint](https://github.com/aristanetworks/j2lint).
 
-* `uv run ctt` renders the template variants configured in `ctt.toml` into `.ctt/` and reports pass/fail.
-* `uv run rumdl check .` lints this repository's own markdown.
-* `uv run yamllint .` lints this repository's own YAML: workflows, issue templates, and `copier.yml`.
-* `uv run j2lint template -i jinja-statements-delimiter single-statement-per-line jinja-statements-indentation` lints the Jinja templates under `template/`.
+| Command | Use it to |
+| --- | --- |
+| `just lint` | Lint this repository's markdown, YAML, and the Jinja templates under `template/`. |
+| `just fmt` | Fix markdown formatting. |
+| `just check-renovate` | Validate this repository's `renovate.json` and the one generated projects get. Needs Node.js. |
+| `just changelog` | Preview the changelog entries the next release will get. |
+| `just render` | Render every `ctt.toml` variant into `.ctt/`. |
+| `just test` | Render every variant, then run `ruff`, `pytest`, and `just test-bats` against each one. |
+| `just test-project <dir>` | Lint and test one generated project. |
+| `just test-update` | Check that a project generated at the latest release updates to the working tree without conflicts. |
+| `just clean` | Delete the rendered variants. |
+| `just new <dest> [answers]` | Create a project from the working tree, e.g. `just new ../demo -d project_name="Demo"`. |
+| `just update <project>` | Update a generated project to the latest template release. |
 
-CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, plus renders every `ctt.toml` variant and runs `ruff`/`pytest` against the rendered output, plus `just test-bats` in variants with `bats`. `semgrep.yml` scans the repo on PRs, pushes to `main`, and manual runs.
+CI runs `just lint` (`lint.yml`) and `just test` and `just test-update` (`test-template.yml`). `semgrep.yml` scans the repo on PRs, pushes to `main`, and manual runs.
 
 ---
 
@@ -202,6 +211,7 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
 │   ├── .gitignore.jinja
 │   └── .gitattributes
 ├── copier.yml                                    # Template questions and defaults
+├── justfile                                      # This repo's own dev recipes
 ├── ctt.toml                                      # copier-template-tester scenarios, renders into .ctt/, gitignored
 ├── cliff.toml                                    # This repo's own changelog config
 ├── release-please-config.json
@@ -240,6 +250,7 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
   * **`pyproject.toml.jinja`** sets `exclude-newer = "7 days"` under `[tool.uv]`, a supply-chain cooldown; the generated `renovate.json` matches it with `minimumReleaseAge`.
   * **`justfile.jinja`**, **`.pre-commit-config.yaml.jinja`**, **`pyproject.toml.jinja`**, **`.python-version.jinja`**, **`.gitignore.jinja`**, **`.gitattributes`**: Generated project's root-level tooling config.
 * **`copier.yml`**: The questions and defaults documented in [Template Options](#template-options).
+* **`justfile`**: Recipes for this repository's own dev tooling. See [Development](#development).
 * **`ctt.toml`**: [copier-template-tester](https://github.com/KyleKing/copier-template-tester) scenarios: `ci` (every `tooling` option), `no-ci` (no `tooling`), `no-notebooks` (with `bats`), `data-science` (every `structure` option, PyPI publishing with only the tooling it requires), and `minimal` (nothing selected). Rendered into `.ctt/` by `uv run ctt`.
 * **`cliff.toml`**, **`release-please-config.json`**, **`.release-please-manifest.json`**: This repository's own git-cliff and release-please configuration. Uses `release-type: simple`, with `toml` `extra-files` entries for `pyproject.toml`'s `version` and this repository's `uv.lock` entry. `build(deps)` commits cut patch releases. Commits that only touch `.github/` do not cut a release.
 * **`renovate.json`**: This repository's Renovate config. Sends every update, for the template and this repository's tooling, as one weekly `build(deps)` PR, with monthly lock-file maintenance. Turns off the `copier` manager.
