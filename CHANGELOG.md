@@ -1,3 +1,51 @@
+## [2.6.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.5.0...v2.6.0) - 2026-12-13
+
+### 🚀 Features
+
+- *(template)* Add a data folder that git ignores ([da01c60](https://github.com/DragonBishop/python-copier-template-ds/commit/da01c60c6bec5f14cc6d59de5797f757d4e31bc6))
+- *(template)* Sync the gitignore with GitHub's Python, macOS and Linux templates ([1eda3c9](https://github.com/DragonBishop/python-copier-template-ds/commit/1eda3c9b0c7e7ae9b52f7335e6a79d6f540e814a))
+- *(changelog)* List dependency updates per package under Dependencies ([c8745ff](https://github.com/DragonBishop/python-copier-template-ds/commit/c8745ff9f2fe35542c6fc9638cbd3eb4ca7abbff))
+- *(renovate)* Leave template-owned workflows and hooks to copier update ([ab45454](https://github.com/DragonBishop/python-copier-template-ds/commit/ab45454a35a416c97ff1577643ecb8a5d3a119ba))
+- Add a justfile for developing the template and run it in CI ([3ac9af6](https://github.com/DragonBishop/python-copier-template-ds/commit/3ac9af636fb1b85e09d2834b019859b56cbfb2ad))
+
+### 🐛 Bug Fixes
+
+- *(renovate)* Exclude Copier updates and group generated project tooling ([4822aa8](https://github.com/DragonBishop/python-copier-template-ds/commit/4822aa86626013c2a0c399c7c24297c04d59b525))
+- *(template)* Move bats tests to tests/bats in existing projects ([70d98bb](https://github.com/DragonBishop/python-copier-template-ds/commit/70d98bbc31e6685077a9f518889f697616ecf156))
+
+### 📚 Documentation
+
+- Rewrite the README description ([da23785](https://github.com/DragonBishop/python-copier-template-ds/commit/da23785da2af2f7a8c557bc784a72c1d938c11d6))
+
+### ♻️ Refactor
+
+- *(bats)* Move generated justfile tests to tests/bats ([61beb26](https://github.com/DragonBishop/python-copier-template-ds/commit/61beb266a0230e4adbda7dd7e3f92dff445cac0d))
+- *(copier)* Drop the v1 answer mapping ([c050d5f](https://github.com/DragonBishop/python-copier-template-ds/commit/c050d5f5a480e22ca6484280dd91eaedd4144b97))
+
+### 📦 Dependencies
+
+- *(deps)* Update template dependencies ([05a472f](https://github.com/DragonBishop/python-copier-template-ds/commit/05a472f821c191a2e55c50d953aadedf1aefe576))
+  - `rvben/rumdl-pre-commit` v0.3.8 → v0.3.11
+  - `prek` 0.5.12 → 0.6.0
+- *(deps)* Lock file maintenance ([061b4ba](https://github.com/DragonBishop/python-copier-template-ds/commit/061b4ba2c7945cdcea6bafc9ed69f6b175bc6f78))
+  - `dunamai` 1.26.3 → 1.26.5
+  - `markdown-it-py` 4.2.0 → 4.3.0
+  - `packaging` 26.3 → 26.4
+  - `platformdirs` 4.13.5 → 4.14.9
+  - `pydantic` 2.14.1 → 2.14.4
+  - `pydantic-core` 2.50.1 → 2.50.5
+  - `pyyaml` 6.0.3 → 6.0.4
+  - `rumdl` 0.3.0 → 0.3.10
+  - `typing-inspection` 0.4.4 → 0.4.5
+  - `wcwidth` 0.9.4 → 0.9.5
+- *(deps)* Update github actions ([1f40641](https://github.com/DragonBishop/python-copier-template-ds/commit/1f406418b7dbd2f4fcc3e9492f5bd3cbe795badb))
+  - `astral-sh/setup-uv` v10.4.0@1db35dd → v10.4.2@36300ba
+  - `semgrep/semgrep` 1.187.0 → 1.188.0
+
+### ⚙️ Miscellaneous Tasks
+
+- Release build(deps) commits and group all Renovate updates ([4c443bf](https://github.com/DragonBishop/python-copier-template-ds/commit/4c443bf3b62ddb9a0b7a27c07218d0d82df2bf35))
+
 ## [2.5.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.4.2...v2.5.0) - 2026-12-07
 
 ### 🚀 Features
