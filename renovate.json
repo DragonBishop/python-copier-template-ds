@@ -8,6 +8,9 @@
     "enabled": true,
     "schedule": ["before 6am on monday"]
   },
+  "copier": {
+    "enabled": false
+  },
   "github-actions": {
     "managerFilePatterns": ["/^template/\\.github/.+\\.ya?ml(\\.jinja|\\{% endif %\\})?$/"]
   },
