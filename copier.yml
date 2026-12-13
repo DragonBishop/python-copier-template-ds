@@ -1,7 +1,5 @@
 _subdirectory: template
 
-# Defaults map v1 answers on update; on a fresh copy those answers are undefined.
-
 project_name:
   type: str
   help: Project name (Proper Case)
@@ -32,11 +30,7 @@ structure:
     "src/<module>/models": models
     notebooks/: notebooks
     reports/: reports
-  default: >-
-    {{ (['data', 'visualization']
-        + (['features', 'models'] if project_type | default('data_analysis') == 'data_science' else [])
-        + (['notebooks'] if include_notebooks | default(true) else [])
-        + (['reports'] if include_reports | default(true) else [])) | tojson }}
+  default: [data, visualization, notebooks, reports]
 
 python_version:
   type: str
@@ -56,15 +50,7 @@ tooling:
     "PyPI: publish on release (needs Releases)": pypi
     "Container image: publish to ghcr.io on release (needs Releases)": image
     "bats: justfile tests (needs bats installed)": bats
-  default: >-
-    {% set enabled = {
-      'github_actions': github_actions | default(true),
-      'releases': github_actions | default(true),
-      'rumdl': use_rumdl | default(true),
-      'renovate': true,
-      'pypi': publish_to_pypi | default(false),
-    } %}
-    {{ enabled.items() | selectattr('1') | map(attribute='0') | list | tojson }}
+  default: [github_actions, releases, rumdl, renovate]
   validator: >-
     {% set requires = {'releases': 'github_actions', 'semgrep': 'github_actions', 'pypi': 'releases', 'image': 'releases'} %}
     {% for option, required in requires.items() if option in tooling and required not in tooling %}

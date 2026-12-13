@@ -44,12 +44,6 @@ These `copier.yml` questions shape the generated project's structure:
 
 `Containerfile`, `notebooks/`, `reports/`, `src/`, and `tests/` are one-time scaffolding: `copier update` won't re-create or overwrite them once they exist.
 
-### Upgrading from v1
-
-v2 replaces `project_type`, `include_*`, `github_actions`, `use_rumdl`, and `publish_to_pypi` with `structure` and `tooling`, always generates a module, and derives `module_name` from `project_name`. `copier update --trust --defaults` maps old answers automatically (`data_science` → `features` + `models`; `github_actions` → `github_actions` + `releases`; `publish_to_pypi` → `pypi`; `renovate` added). `project_name` must now be Proper Case, so pass it at update time: `-d "project_name=My Project"`.
-
-Projects generated with `include_module: false` need two manual steps after updating, since `copier update` never touches `src/`: move `src/<folder>/` into `src/<module_name>/<folder>/` with an `__init__.py` in each, and add `src/<module_name>/__init__.py` containing `__version__ = "<current version>"`. Then run `uv lock`.
-
 ---
 
 ## Features
