@@ -40,7 +40,7 @@ These `copier.yml` questions shape the generated project's structure:
 | `module_name` | `str` | snake_case `project_name` | Asked only when the snake_case form isn't a valid module name, e.g. `2026_oil_crisis`. Lowercase letters, digits, and underscores, not starting with a digit. |
 | `structure` | multi-select | `data`, `visualization`, `notebooks`, `reports` | `data`/`visualization`/`features`/`models` add subpackages to `src/{{module_name}}/`; `features` or `models` switch the README to data-science wording. `notebooks` adds starter notebooks; `reports` adds a write-up, cleaning log, and `figures/`. |
 | `python_version` | `str` | `3.14.7` | Pinned in `.python-version` and `requires-python`. |
-| `tooling` | multi-select | `github_actions`, `releases`, `rumdl`, `renovate` | `github_actions`: lint/test workflows. `releases`: release-please + git-cliff, plus commit lint ([Commits and PRs](#commits-and-prs)). `rumdl`: markdown linting. `renovate`: weekly dependency PRs ([Renovate app](https://github.com/apps/renovate) required; Python patches only). `semgrep`: Semgrep scan on pushes, PRs, and manual runs with your Semgrep AppSec Platform policies (`SEMGREP_APP_TOKEN` secret required). `pypi`: publishes to PyPI when a release is published. `image`: adds a `Containerfile` and pushes its image to ghcr.io when a release is published. `bats`: adds `bats/justfile.bats` and `just test-bats` ([bats](#bats)). `releases` and `semgrep` need `github_actions`; `pypi` and `image` need `releases`. |
+| `tooling` | multi-select | `github_actions`, `releases`, `rumdl`, `renovate` | `github_actions`: lint/test workflows. `releases`: release-please + git-cliff, plus commit lint ([Commits and PRs](#commits-and-prs)). `rumdl`: markdown linting. `renovate`: weekly dependency PRs ([Renovate app](https://github.com/apps/renovate) required; Python patches only). `semgrep`: Semgrep scan on pushes, PRs, and manual runs with your Semgrep AppSec Platform policies (`SEMGREP_APP_TOKEN` secret required). `pypi`: publishes to PyPI when a release is published. `image`: adds a `Containerfile` and pushes its image to ghcr.io when a release is published. `bats`: adds `tests/bats/justfile.bats` and `just test-bats` ([bats](#bats)). `releases` and `semgrep` need `github_actions`; `pypi` and `image` need `releases`. |
 
 `Containerfile`, `notebooks/`, `reports/`, `src/`, and `tests/` are one-time scaffolding: `copier update` won't re-create or overwrite them once they exist.
 
@@ -93,7 +93,7 @@ uv run nbwipers install local
 
 ### [bats](https://github.com/bats-core/bats-core)
 
-With `bats` in `tooling`, `bats/justfile.bats` runs the `justfile` recipes in a temporary copy of the project and checks the results. Install bats 1.5 or later, then run
+With `bats` in `tooling`, `tests/bats/justfile.bats` runs the `justfile` recipes in a temporary copy of the project and checks the results. Install bats 1.5 or later, then run
 
 ```shell
 just test-bats
@@ -171,8 +171,6 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
 │   │       ├── {% if 'semgrep' in tooling %}semgrep.yml{% endif %}
 │   │       ├── {% if 'pypi' in tooling %}publish.yml{% endif %}
 │   │       └── {% if 'image' in tooling %}image.yml{% endif %}
-│   ├── {% if 'bats' in tooling %}bats{% endif %}/
-│   │   └── justfile.bats.jinja
 │   ├── {% if 'image' in tooling %}Containerfile{% endif %}.jinja
 │   ├── {% if 'releases' in tooling %}cliff.toml{% endif %}
 │   ├── {% if 'releases' in tooling %}release-please-config.json{% endif %}.jinja
@@ -193,6 +191,8 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
 │   │       ├── {% if 'features' in structure %}features{% endif %}/
 │   │       └── {% if 'models' in structure %}models{% endif %}/
 │   ├── tests/
+│   │   ├── {% if 'bats' in tooling %}bats{% endif %}/
+│   │   │   └── justfile.bats.jinja
 │   ├── justfile.jinja
 │   ├── .pre-commit-config.yaml.jinja
 │   ├── pyproject.toml.jinja
@@ -224,7 +224,7 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
   * **`{{ _copier_conf.answers_file }}.jinja`**: Renders `.copier-answers.yml` into the generated project, recording the answers used for later `copier update` runs.
   * **`.github/ISSUE_TEMPLATE/`**: Copied into the generated project as-is.
   * **`.github/{% if 'github_actions' in tooling %}workflows{% endif %}/`**: Only included when `tooling` has `github_actions`. `lint.yml` runs ruff; `tests.yml.jinja` runs pytest with coverage, plus `just test-bats` with `bats`. `release.yml` (with `releases`) runs commit lint plus release-please, with git-cliff committing `CHANGELOG.md` onto the release PR. `semgrep.yml` (with `semgrep`) runs `semgrep ci` on pushes, PRs, and manual runs with the `SEMGREP_APP_TOKEN` secret. `publish.yml` (with `pypi`) publishes to PyPI on release. `image.yml` (with `image`) builds `Containerfile` and pushes it to ghcr.io on release.
-  * **`{% if 'bats' in tooling %}bats{% endif %}/`**: Tests for the `justfile` recipes, only included when `tooling` has `bats`.
+  * **`tests/{% if 'bats' in tooling %}bats{% endif %}/`**: Tests for the `justfile` recipes, only included when `tooling` has `bats`.
   * **`{% if 'image' in tooling %}Containerfile{% endif %}.jinja`**: Installs the package and its locked dependencies into `/app/.venv` on a `python:<python_version>-slim` base, removes pip, and runs as UID 1000. Renovate bumps its base images.
   * **`{% if 'releases' in tooling %}cliff.toml{% endif %}`**, **`{% if 'releases' in tooling %}release-please-config.json{% endif %}.jinja`**, **`{% if 'releases' in tooling %}.release-please-manifest.json{% endif %}`**: Changelog and release-please config for the generated project, only included when `tooling` has `releases`. Uses `release-type: python`, which bumps `__version__` in the module's `__init__.py`.
   * **`{% if 'renovate' in tooling %}renovate.json{% endif %}`**: Renovate config for the generated project, only included when `tooling` has `renovate`. Enables the `pre-commit` manager (off by default in Renovate), monthly lock-file maintenance, and semantic `build(deps)` commits. Turns off the `copier` manager, so template updates come only from running `copier update`. Renovate also skips template-owned base dependencies (`ipykernel`, `nbwipers`, `prek`, `pytest`, `pytest-cov`, and `ruff`) downstream; update those in this template and propagate them with Copier. Renovate groups eligible updates, including majors and digests, into one weekly tooling PR and includes an update table in the commit body.
