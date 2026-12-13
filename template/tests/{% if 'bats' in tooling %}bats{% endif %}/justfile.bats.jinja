@@ -11,7 +11,7 @@ setup() {
 
   project="$BATS_TEST_TMPDIR/project"
   mkdir "$project"
-  cd "$BATS_TEST_DIRNAME/.."
+  cd "$BATS_TEST_DIRNAME/../.."
   git ls-files -z --cached --others --exclude-standard |
     while IFS= read -r -d '' file; do
       [ -e "$file" ] || continue
