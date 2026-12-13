@@ -184,6 +184,8 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
 │   │   ├── REPORT.md.jinja
 │   │   └── figures/
 │   ├── README.md.jinja
+│   ├── data/
+│   │   └── .gitignore
 │   ├── src/
 │   │   └── {{module_name}}/                     # installable package, always generated
 │   │       ├── {% if 'data' in structure %}data{% endif %}/
@@ -232,6 +234,7 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
   * **`{% if 'reports' in structure %}reports{% endif %}/`**: Write-up, cleaning log, and a `figures/` folder.
   * **`README.md.jinja`**: The generated project's own README. Its directory tree lists only the selected `structure` folders, and selecting `features` or `models` switches it to data-science wording.
   * **`src/{{module_name}}/`**: The installable package, always generated, holding the selected `data/`, `visualization/`, `features/`, and `models/` subpackages.
+  * **`data/.gitignore`**: Ignores everything in the generated project's `data/` folder except `.gitignore` and `README.md`.
   * **`tests/`**: `pytest` fixtures and an example test, always included.
   * **`pyproject.toml.jinja`** sets `exclude-newer = "7 days"` under `[tool.uv]`, a supply-chain cooldown; the generated `renovate.json` matches it with `minimumReleaseAge`.
   * **`justfile.jinja`**, **`.pre-commit-config.yaml.jinja`**, **`pyproject.toml.jinja`**, **`.python-version.jinja`**, **`.gitignore.jinja`**, **`.gitattributes`**: Generated project's root-level tooling config.
