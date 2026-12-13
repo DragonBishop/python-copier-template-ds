@@ -1,12 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":semanticCommits", "helpers:pinGitHubActionDigests", "group:allNonMajor"],
+  "extends": ["config:recommended", ":semanticCommits", ":semanticCommitTypeAll(build)", "helpers:pinGitHubActionDigests"],
   "schedule": ["before 6am on monday"],
   "timezone": "America/New_York",
+  "separateMajorMinor": false,
+  "commitBodyTable": true,
   "minimumReleaseAge": "7 days",
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["before 6am on monday"]
+    "schedule": ["before 6am on the first day of the month"]
   },
   "pre-commit": {
     "enabled": true
@@ -16,16 +18,14 @@
   },
   "packageRules": [
     {
+      "description": "Group tooling updates, including majors and digests",
+      "matchPackageNames": ["*"],
+      "groupName": "tooling"
+    },
+    {
       "description": "Base dependencies are updated in the Copier template and flow downstream with copier update",
       "matchDepNames": ["ipykernel", "nbwipers", "prek", "pytest", "pytest-cov", "ruff"],
       "enabled": false
-    },
-    {
-      "description": "One weekly PR for all GitHub Actions updates, including majors and digests",
-      "matchManagers": ["github-actions"],
-      "groupName": "GitHub Actions",
-      "groupSlug": "github-actions",
-      "separateMajorMinor": false
     },
     {
       "description": "Python patch releases only; move to a new 3.x by hand once deps support it",
