@@ -3,12 +3,32 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Copier](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/copier-org/copier/master/img/badge/badge-grayscale-inverted-border-orange.json)](https://github.com/copier-org/copier)
 
-This is a template to generate a data science focused python project built with [Copier](https://github.com/copier-org/copier). It is based on the template created by Felix G. Williams, which you can find at [https://github.com/felixgwilliams/python-copier-template-ds/tree/main](https://github.com/felixgwilliams/python-copier-template-ds/tree/main). It borrows the report and notebook scaffolding of the Cookiecutter Data Science template and swaps its `pip`/`make` workflow for `uv` and `just`. Every project gets an installable module under `src/`; its subpackages, notebooks, and reports are opt-in. The generated project has no data folder; store data elsewhere, e.g. Kaggle.
+This is a [Copier](https://github.com/copier-org/copier) template for Python data analysis and data science projects. A generated project uses `uv` for packages and `just` for commands, and installs its code from `src/` as a package. Notebooks, reports, and extra subpackages are opt-in. Data files go in `data/`, which git ignores except for its `.gitignore` and `README.md`.
 
-Get started with the following command:
+A generated project can also include:
+
+* Lint and test workflows on GitHub Actions
+* Releases with release-please and a git-cliff changelog
+* Weekly dependency PRs from Renovate
+* Semgrep scanning
+* PyPI publishing and a container image on ghcr.io
+* bats tests for the `justfile`
+* Markdown linting with rumdl
+
+The template keeps generated projects current. It owns their tooling config, workflows, and base dev dependencies, and each template release reaches existing projects through `copier update`. Every release has an entry in [`CHANGELOG.md`](CHANGELOG.md).
+
+The template is a fork of [Felix G. Williams's template](https://github.com/felixgwilliams/python-copier-template-ds/tree/main). It borrows the report and notebook scaffolding of Cookiecutter Data Science and replaces its `pip`/`make` workflow with `uv` and `just`.
+
+Create a project:
 
 ```shell
 copier copy https://github.com/DragonBishop/python-copier-template-ds.git path/to/destination
+```
+
+Update a project to the latest template release:
+
+```shell
+copier update --trust --defaults
 ```
 
 ## Table of Contents
@@ -43,12 +63,6 @@ These `copier.yml` questions shape the generated project's structure:
 | `tooling` | multi-select | `github_actions`, `releases`, `rumdl`, `renovate` | `github_actions`: lint/test workflows. `releases`: release-please + git-cliff, plus commit lint ([Commits and PRs](#commits-and-prs)). `rumdl`: markdown linting. `renovate`: weekly dependency PRs ([Renovate app](https://github.com/apps/renovate) required; Python patches only). `semgrep`: Semgrep scan on pushes, PRs, and manual runs with your Semgrep AppSec Platform policies (`SEMGREP_APP_TOKEN` secret required). `pypi`: publishes to PyPI when a release is published. `image`: adds a `Containerfile` and pushes its image to ghcr.io when a release is published. `bats`: adds `tests/bats/justfile.bats` and `just test-bats` ([bats](#bats)). `releases` and `semgrep` need `github_actions`; `pypi` and `image` need `releases`. |
 
 `Containerfile`, `notebooks/`, `reports/`, `src/`, and `tests/` are one-time scaffolding: `copier update` won't re-create or overwrite them once they exist.
-
-### Upgrading from v1
-
-v2 replaces `project_type`, `include_*`, `github_actions`, `use_rumdl`, and `publish_to_pypi` with `structure` and `tooling`, always generates a module, and derives `module_name` from `project_name`. `copier update --trust --defaults` maps old answers automatically (`data_science` → `features` + `models`; `github_actions` → `github_actions` + `releases`; `publish_to_pypi` → `pypi`; `renovate` added). `project_name` must now be Proper Case, so pass it at update time: `-d "project_name=My Project"`.
-
-Projects generated with `include_module: false` need two manual steps after updating, since `copier update` never touches `src/`: move `src/<folder>/` into `src/<module_name>/<folder>/` with an `__init__.py` in each, and add `src/<module_name>/__init__.py` containing `__version__ = "<current version>"`. Then run `uv lock`.
 
 ---
 
@@ -120,7 +134,7 @@ The `release` workflow authenticates release-please with a GitHub App: install a
 A generated project's PRs must pass these checks:
 
 * **`lint` and `tests`** (`github_actions`): ruff and pytest must pass, plus the justfile tests with `bats`. With `releases`, `tests` is skipped on release-please PRs that only change version files and `CHANGELOG.md`.
-* **Commit lint** (`releases`): every non-merge commit subject in the PR must be a [Conventional Commit](https://www.conventionalcommits.org/), `type(scope)!: description`, with `type` one of `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, or `revert`. release-please versions from the same messages: `feat` bumps the minor version, `fix` the patch, and `!` or a `BREAKING CHANGE:` footer the major. Renovate (`renovate`) writes semantic `build(deps)` commits, so its PRs pass.
+* **Commit lint** (`releases`): every non-merge commit subject in the PR must be a [Conventional Commit](https://www.conventionalcommits.org/), `type(scope)!: description`, with `type` one of `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, or `revert`. release-please versions from the same messages: `feat` bumps the minor version, `fix` the patch, and `!` or a `BREAKING CHANGE:` footer the major. Renovate (`renovate`) writes semantic `build(deps)` commits, so its PRs pass. `build(deps)` commits appear in the changelog's Dependencies section, one line per updated package, and do not cut a release on their own.
 * **Semgrep** (`semgrep`): any finding fails the PR.
 
 Squash merges replace a PR's commits with one commit titled after the PR, which the lint never checks. If you squash, give PRs Conventional Commit titles, or turn off squash merging:
@@ -133,20 +147,29 @@ gh api -X PATCH repos/{owner}/{repo} -F allow_squash_merge=false
 
 ## Development
 
-This repository's own dev tooling lives at the root. Set it up with
+The `justfile` at the root holds the commands for developing this template. Run `just` to list them. Set up the dev tools with
 
 ```shell
-uv sync --group dev
+just setup
 ```
 
 which installs [Copier](https://github.com/copier-org/copier), [copier-template-tester](https://github.com/KyleKing/copier-template-tester) (`ctt`), [rumdl](https://github.com/rvben/rumdl), [yamllint](https://github.com/adrienverge/yamllint), and [j2lint](https://github.com/aristanetworks/j2lint).
 
-* `uv run ctt` renders the template variants configured in `ctt.toml` into `.ctt/` and reports pass/fail.
-* `uv run rumdl check .` lints this repository's own markdown.
-* `uv run yamllint .` lints this repository's own YAML: workflows, issue templates, and `copier.yml`.
-* `uv run j2lint template -i jinja-statements-delimiter single-statement-per-line jinja-statements-indentation` lints the Jinja templates under `template/`.
+| Command | Use it to |
+| --- | --- |
+| `just lint` | Lint this repository's markdown, YAML, and the Jinja templates under `template/`. |
+| `just fmt` | Fix markdown formatting. |
+| `just check-renovate` | Validate this repository's `renovate.json` and the one generated projects get. Needs Node.js. |
+| `just changelog` | Preview the changelog entries the next release will get. |
+| `just render` | Render every `ctt.toml` variant into `.ctt/`. |
+| `just test` | Render every variant, then run `ruff`, `pytest`, and `just test-bats` against each one. |
+| `just test-project <dir>` | Lint and test one generated project. |
+| `just test-update` | Check that a project generated at the latest release updates to the working tree without conflicts. |
+| `just clean` | Delete the rendered variants. |
+| `just new <dest> [answers]` | Create a project from the working tree, e.g. `just new ../demo -d project_name="Demo"`. |
+| `just update <project>` | Update a generated project to the latest template release. |
 
-CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, plus renders every `ctt.toml` variant and runs `ruff`/`pytest` against the rendered output, plus `just test-bats` in variants with `bats`. `semgrep.yml` scans the repo on PRs, pushes to `main`, and manual runs.
+CI runs `just lint` (`lint.yml`) and `just test` and `just test-update` (`test-template.yml`). `semgrep.yml` scans the repo on PRs, pushes to `main`, and manual runs.
 
 ---
 
@@ -184,6 +207,8 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
 │   │   ├── REPORT.md.jinja
 │   │   └── figures/
 │   ├── README.md.jinja
+│   ├── data/
+│   │   └── .gitignore
 │   ├── src/
 │   │   └── {{module_name}}/                     # installable package, always generated
 │   │       ├── {% if 'data' in structure %}data{% endif %}/
@@ -200,10 +225,12 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
 │   ├── .gitignore.jinja
 │   └── .gitattributes
 ├── copier.yml                                    # Template questions and defaults
+├── justfile                                      # This repo's own dev recipes
 ├── ctt.toml                                      # copier-template-tester scenarios, renders into .ctt/, gitignored
 ├── cliff.toml                                    # This repo's own changelog config
 ├── release-please-config.json
 ├── .release-please-manifest.json
+├── renovate.json                                 # This repo's own Renovate config
 ├── .yamllint.yml
 ├── pyproject.toml                                # This repo's own dev tooling
 ├── .python-version
@@ -227,16 +254,19 @@ CI (`.github/workflows/lint.yml` and `test-template.yml`) runs the same checks, 
   * **`tests/{% if 'bats' in tooling %}bats{% endif %}/`**: Tests for the `justfile` recipes, only included when `tooling` has `bats`.
   * **`{% if 'image' in tooling %}Containerfile{% endif %}.jinja`**: Installs the package and its locked dependencies into `/app/.venv` on a `python:<python_version>-slim` base, removes pip, and runs as UID 1000. Renovate bumps its base images.
   * **`{% if 'releases' in tooling %}cliff.toml{% endif %}`**, **`{% if 'releases' in tooling %}release-please-config.json{% endif %}.jinja`**, **`{% if 'releases' in tooling %}.release-please-manifest.json{% endif %}`**: Changelog and release-please config for the generated project, only included when `tooling` has `releases`. Uses `release-type: python`, which bumps `__version__` in the module's `__init__.py`.
-  * **`{% if 'renovate' in tooling %}renovate.json{% endif %}`**: Renovate config for the generated project, only included when `tooling` has `renovate`. Enables the `pre-commit` manager (off by default in Renovate), monthly lock-file maintenance, and semantic `build(deps)` commits. Turns off the `copier` manager, so template updates come only from running `copier update`. Renovate also skips template-owned base dependencies (`ipykernel`, `nbwipers`, `prek`, `pytest`, `pytest-cov`, and `ruff`) downstream; update those in this template and propagate them with Copier. Renovate groups eligible updates, including majors and digests, into one weekly tooling PR and includes an update table in the commit body.
+  * **`{% if 'renovate' in tooling %}renovate.json{% endif %}`**: Renovate config for the generated project, only included when `tooling` has `renovate`. Enables the `pre-commit` manager (off by default in Renovate), monthly lock-file maintenance, and semantic `build(deps)` commits. Turns off the `copier` manager, so template updates come only from running `copier update`. Renovate also skips what the template owns: the base dependencies (`ipykernel`, `nbwipers`, `prek`, `pytest`, `pytest-cov`, and `ruff`), the template's pre-commit hooks, and the template's workflows. Update those in this template and propagate them with Copier. Renovate groups eligible updates, including majors and digests, into one weekly tooling PR and includes an update table in the commit body.
   * **`{% if 'notebooks' in structure %}notebooks{% endif %}/`**: Starter notebooks for data processing and analysis.
   * **`{% if 'reports' in structure %}reports{% endif %}/`**: Write-up, cleaning log, and a `figures/` folder.
   * **`README.md.jinja`**: The generated project's own README. Its directory tree lists only the selected `structure` folders, and selecting `features` or `models` switches it to data-science wording.
   * **`src/{{module_name}}/`**: The installable package, always generated, holding the selected `data/`, `visualization/`, `features/`, and `models/` subpackages.
+  * **`data/.gitignore`**: Ignores everything in the generated project's `data/` folder except `.gitignore` and `README.md`.
   * **`tests/`**: `pytest` fixtures and an example test, always included.
   * **`pyproject.toml.jinja`** sets `exclude-newer = "7 days"` under `[tool.uv]`, a supply-chain cooldown; the generated `renovate.json` matches it with `minimumReleaseAge`.
   * **`justfile.jinja`**, **`.pre-commit-config.yaml.jinja`**, **`pyproject.toml.jinja`**, **`.python-version.jinja`**, **`.gitignore.jinja`**, **`.gitattributes`**: Generated project's root-level tooling config.
 * **`copier.yml`**: The questions and defaults documented in [Template Options](#template-options).
+* **`justfile`**: Recipes for this repository's own dev tooling. See [Development](#development).
 * **`ctt.toml`**: [copier-template-tester](https://github.com/KyleKing/copier-template-tester) scenarios: `ci` (every `tooling` option), `no-ci` (no `tooling`), `no-notebooks` (with `bats`), `data-science` (every `structure` option, PyPI publishing with only the tooling it requires), and `minimal` (nothing selected). Rendered into `.ctt/` by `uv run ctt`.
-* **`cliff.toml`**, **`release-please-config.json`**, **`.release-please-manifest.json`**: This repository's own git-cliff and release-please configuration. Uses `release-type: simple`, with `toml` `extra-files` entries for `pyproject.toml`'s `version` and this repository's `uv.lock` entry.
+* **`cliff.toml`**, **`release-please-config.json`**, **`.release-please-manifest.json`**: This repository's own git-cliff and release-please configuration. Uses `release-type: simple`, with `toml` `extra-files` entries for `pyproject.toml`'s `version` and this repository's `uv.lock` entry. `build(deps)` commits cut patch releases. Commits that only touch `.github/` do not cut a release.
+* **`renovate.json`**: This repository's Renovate config. Sends every update, for the template and this repository's tooling, as one weekly `build(deps)` PR, with monthly lock-file maintenance. Turns off the `copier` manager.
 * **`.yamllint.yml`**: `yamllint` config for this repository's own YAML.
 * **`pyproject.toml`**, **`.python-version`**, **`uv.lock`**: This repository's own dev-tooling environment: `copier`, `copier-template-tester`, `rumdl`, `yamllint`, and `j2lint`. See [Development](#development).

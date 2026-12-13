@@ -1,12 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":semanticCommits", "helpers:pinGitHubActionDigests", "group:allNonMajor"],
+  "extends": ["config:recommended", ":semanticCommits", ":semanticCommitTypeAll(build)", "helpers:pinGitHubActionDigests"],
   "schedule": ["before 6am on monday"],
   "timezone": "America/New_York",
+  "separateMajorMinor": false,
+  "commitBodyTable": true,
   "minimumReleaseAge": "7 days",
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["before 6am on monday"]
+    "schedule": ["before 6am on the first day of the month"]
   },
   "copier": {
     "enabled": false
@@ -44,34 +46,9 @@
   ],
   "packageRules": [
     {
-      "description": "Template deps reach generated projects: fix(deps) so release-please cuts a patch release",
-      "matchFileNames": ["template/**", "copier.yml"],
-      "semanticCommitType": "fix",
-      "semanticCommitScope": "deps"
-    },
-    {
-      "description": "Repo-only tooling: chore(deps), skipped by git-cliff and no release",
-      "matchFileNames": ["pyproject.toml", "uv.lock", ".github/**", ".python-version"],
-      "semanticCommitType": "chore",
-      "semanticCommitScope": "deps"
-    },
-    {
-      "description": "One PR (and one release) per week for non-major template bumps",
-      "matchFileNames": ["template/**", "copier.yml"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "template dependencies"
-    },
-    {
-      "description": "One weekly PR for all GitHub Actions updates, including majors and digests",
-      "matchManagers": ["github-actions"],
-      "groupName": "GitHub Actions",
-      "groupSlug": "github-actions",
-      "separateMajorMinor": false
-    },
-    {
-      "description": "Keep the Python default and .python-version in lockstep",
-      "matchDepNames": ["python"],
-      "groupName": "python version"
+      "description": "One weekly PR for all updates, including majors and digests",
+      "matchPackageNames": ["*"],
+      "groupName": "dependencies"
     },
     {
       "description": "Python patch releases only; move to a new 3.x by hand once deps support it",

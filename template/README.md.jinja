@@ -38,7 +38,7 @@ Brief description of the project, its purpose, and the main problem it solves.
 * **Source 1:** [Link or description]
 * **Source 2:** [Link or description]
 
-> **Note:** Raw or sensitive data should never be committed to the repository. Add data directories to your `.gitignore`.
+> **Note:** Raw or sensitive data should never be committed to the repository. Keep data files in `data/`, where git ignores everything except `.gitignore` and `README.md`.
 
 ## Directory Structure
 
@@ -46,6 +46,7 @@ Brief description of the project, its purpose, and the main problem it solves.
 {% if 'image' in tooling -%}
 ├── Containerfile           # Container image, published to ghcr.io on release
 {% endif -%}
+├── data                    # Local data files, ignored by git
 ├── justfile                # Command runner recipes (setup, tests, etc.)
 {% if 'notebooks' in structure -%}
 ├── notebooks               # Jupyter notebooks
