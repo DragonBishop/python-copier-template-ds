@@ -3,12 +3,32 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Copier](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/copier-org/copier/master/img/badge/badge-grayscale-inverted-border-orange.json)](https://github.com/copier-org/copier)
 
-This is a template to generate a data science focused python project built with [Copier](https://github.com/copier-org/copier). It is based on the template created by Felix G. Williams, which you can find at [https://github.com/felixgwilliams/python-copier-template-ds/tree/main](https://github.com/felixgwilliams/python-copier-template-ds/tree/main). It borrows the report and notebook scaffolding of the Cookiecutter Data Science template and swaps its `pip`/`make` workflow for `uv` and `just`. Every project gets an installable module under `src/`; its subpackages, notebooks, and reports are opt-in. The generated project has no data folder; store data elsewhere, e.g. Kaggle.
+This is a [Copier](https://github.com/copier-org/copier) template for Python data analysis and data science projects. A generated project uses `uv` for packages and `just` for commands, and installs its code from `src/` as a package. Notebooks, reports, and extra subpackages are opt-in. Data files go in `data/`, which git ignores except for its `.gitignore` and `README.md`.
 
-Get started with the following command:
+A generated project can also include:
+
+* Lint and test workflows on GitHub Actions
+* Releases with release-please and a git-cliff changelog
+* Weekly dependency PRs from Renovate
+* Semgrep scanning
+* PyPI publishing and a container image on ghcr.io
+* bats tests for the `justfile`
+* Markdown linting with rumdl
+
+The template keeps generated projects current. It owns their tooling config, workflows, and base dev dependencies, and each template release reaches existing projects through `copier update`. Every release has an entry in [`CHANGELOG.md`](CHANGELOG.md).
+
+The template is a fork of [Felix G. Williams's template](https://github.com/felixgwilliams/python-copier-template-ds/tree/main). It borrows the report and notebook scaffolding of Cookiecutter Data Science and replaces its `pip`/`make` workflow with `uv` and `just`.
+
+Create a project:
 
 ```shell
 copier copy https://github.com/DragonBishop/python-copier-template-ds.git path/to/destination
+```
+
+Update a project to the latest template release:
+
+```shell
+copier update --trust --defaults
 ```
 
 ## Table of Contents
