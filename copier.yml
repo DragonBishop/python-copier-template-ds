@@ -95,3 +95,21 @@ _exclude:
 _tasks:
   - command: "just setup"
     when: "{{ _copier_operation == 'copy' }}"
+
+# bats/ moved to tests/bats/ after v2.5.0, and updates skip tests/.
+_migrations:
+  - version: v2.5.1
+    when: "{{ _stage == 'before' }}"
+    command: |
+      if [ -d bats ] && [ ! -e tests/bats ]; then
+        mkdir -p tests
+        git mv bats tests/bats
+      fi
+  - version: v2.5.1
+    when: "{{ _stage == 'after' }}"
+    command: |
+      file=tests/bats/justfile.bats
+      if [ -f "$file" ]; then
+        sed 's#BATS_TEST_DIRNAME/\.\."#BATS_TEST_DIRNAME/../.."#' "$file" > "$file.tmp"
+        mv "$file.tmp" "$file"
+      fi
