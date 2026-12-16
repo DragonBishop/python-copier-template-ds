@@ -29,12 +29,12 @@ check-renovate:
   set -euo pipefail
   scratch=$(mktemp -d)
   trap 'rm -rf "$scratch"' EXIT
-  cp "template/{% if 'renovate' in tooling %}renovate.json{% endif %}" "$scratch/renovate.json"
-  npx --yes --package renovate -- renovate-config-validator --strict renovate.json "$scratch/renovate.json"
+  cp "template/.github/{% if 'renovate' in tooling %}renovate.json{% endif %}" "$scratch/renovate.json"
+  npx --yes --package renovate -- renovate-config-validator --strict .github/renovate.json "$scratch/renovate.json"
 
 # show the changelog entries the next release will get
 changelog:
-  uvx git-cliff --unreleased --strip all --github-repo "$(git remote get-url origin | sed -E 's#.*github\.com[:/]##; s#\.git$##')"
+  uvx git-cliff --config .github/cliff.toml --unreleased --strip all --github-repo "$(git remote get-url origin | sed -E 's#.*github\.com[:/]##; s#\.git$##')"
 
 # --- Testing the template ---
 
