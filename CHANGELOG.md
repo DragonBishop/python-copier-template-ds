@@ -1,3 +1,13 @@
+## [2.6.1](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.6.0...v2.6.1) - 2026-12-16
+
+### ♻️ Refactor
+
+- *(changelog)* Simplify cliff.toml ([dc565bf](https://github.com/DragonBishop/python-copier-template-ds/commit/dc565bfd417631bae3ad5942076f731d2439cd97))
+
+### ⚙️ Miscellaneous Tasks
+
+- *(template)* Keep the release and Renovate configs in .github ([1fb50b9](https://github.com/DragonBishop/python-copier-template-ds/commit/1fb50b9b092a11081c89860fe63e90b1bc3f32d3))
+
 ## [2.6.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.5.0...v2.6.0) - 2026-12-13
 
 ### 🚀 Features
