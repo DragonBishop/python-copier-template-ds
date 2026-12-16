@@ -32,7 +32,7 @@ jobs:
         run: just test
       - name: Verify Renovate skips Copier template updates
         run: |
-          for config in renovate.json .ctt/ci/renovate.json; do
+          for config in .github/renovate.json .ctt/ci/.github/renovate.json; do
             jq -e '.copier.enabled == false' "$config"
           done
       - name: Update a project from the latest release

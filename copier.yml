@@ -99,3 +99,14 @@ _migrations:
         sed 's#BATS_TEST_DIRNAME/\.\."#BATS_TEST_DIRNAME/../.."#' "$file" > "$file.tmp"
         mv "$file.tmp" "$file"
       fi
+  # These files moved to .github/ after v2.6.0. This keeps the project's own copies.
+  - version: v2.6.1
+    when: "{{ _stage == 'after' }}"
+    command: |
+      for file in cliff.toml release-please-config.json .release-please-manifest.json renovate.json; do
+        if git cat-file -e "HEAD:.github/$file" 2>/dev/null; then
+          git checkout --quiet HEAD -- ".github/$file"
+        elif git cat-file -e "HEAD:./$file" 2>/dev/null; then
+          git show "HEAD:./$file" > ".github/$file"
+        fi
+      done
