@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+    # Release PRs start with a manifest-only push
+    paths-ignore:
+      - .github/.release-please-manifest.json
 
 permissions:
   contents: read
@@ -74,11 +77,17 @@ jobs:
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: git-cliff --tag "$TAG" -o CHANGELOG.md
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
+      - if: ${{ steps.release.outputs.prs_created == 'true' }}
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: uv version --no-sync "${TAG#v}"
       - if: ${{ steps.release.outputs.prs_created == 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add CHANGELOG.md
+          git add CHANGELOG.md pyproject.toml uv.lock
           git commit -m "docs: regenerate changelog for ${{ steps.version.outputs.tag }}" || exit 0
           git push
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

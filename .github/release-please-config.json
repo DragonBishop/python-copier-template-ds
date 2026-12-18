@@ -17,10 +17,6 @@
     { "type": "test", "section": "Tests", "hidden": true },
     { "type": "ci", "section": "Continuous Integration", "hidden": true }
   ],
-  "extra-files": [
-    { "type": "toml", "path": "pyproject.toml", "jsonpath": "$.project.version" },
-    { "type": "toml", "path": "uv.lock", "jsonpath": "$.package[?(@.source && @.source.virtual && @.source.virtual.value=='.')].version" }
-  ],
   "packages": {
     ".": {}
   }

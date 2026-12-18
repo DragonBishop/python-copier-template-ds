@@ -256,7 +256,7 @@ CI runs `mise lint` (`lint.yml`) and `mise test` and `mise test-update` (`test-t
   * **`workflows/lint.yml`**: Lints this repository's own files. Runs `rumdl` for markdown, `yamllint` for YAML, and `j2lint` for the Jinja templates under `template/`.
   * **`workflows/test-template.yml`**: Renders every `ctt.toml` variant, then runs `ruff format --check`, `ruff check`, and `pytest` against each rendered output, plus the bats tests in variants with `bats`.
   * **`workflows/semgrep.yml`**: Runs `semgrep ci` on pushes, PRs, and manual runs with the `SEMGREP_APP_TOKEN` secret.
-  * **`workflows/release.yml`**: Lints each PR commit against Conventional Commits. On push, `release-please` opens or updates a release PR, and `git-cliff` commits this repo's own `CHANGELOG.md` onto that PR's branch.
+  * **`workflows/release.yml`**: Lints each PR commit against Conventional Commits. On push, `release-please` opens or updates a release PR, and a second commit on that PR's branch updates `CHANGELOG.md` with `git-cliff` and the version in `pyproject.toml` and `uv.lock`.
 * **`template/`**: The Copier source tree. A path wrapped in `{% if %}`/`{% endif %}` is included when its condition holds, and `{{ variable }}` names are filled in, both from the answers in [Template Options](#template-options).
   * **`{{ _copier_conf.answers_file }}.jinja`**: Renders `.copier-answers.yml` into the generated project, recording the answers used for later `copier update` runs.
   * **`.github/ISSUE_TEMPLATE/`**: Copied into the generated project as-is.

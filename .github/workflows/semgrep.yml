@@ -3,6 +3,9 @@ name: Semgrep
 on:
   workflow_dispatch:
   pull_request:
+    # Release PRs start with a manifest-only push
+    paths-ignore:
+      - .github/.release-please-manifest.json
   push:
     branches: [main]
 
