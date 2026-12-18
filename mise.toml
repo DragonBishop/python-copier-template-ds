@@ -1,0 +1,129 @@
+[settings]
+lockfile = true
+lockfile_platforms = ["linux-x64"]
+
+[tools]
+"aqua:bats-core/bats-core" = "1.14.0"
+"aqua:casey/just" = "1.59.0"
+"aqua:orhun/git-cliff" = "2.14.2"
+"aqua:rvben/rumdl" = "0.4.2"
+
+[env]
+GIT_CLIFF_CONFIG = ".github/cliff.toml"
+
+# --- This repo ------------------------------------------------------------
+
+[tasks.lint]
+description = "Lint this repo's markdown, YAML and Jinja templates"
+depends = ["lint-markdown", "lint-yaml", "lint-jinja"]
+
+[tasks.lint-markdown]
+description = "Lint the markdown"
+run = "rumdl check ."
+
+[tasks.lint-yaml]
+description = "Lint the YAML"
+run = "uv run --locked yamllint ."
+
+[tasks.lint-jinja]
+description = "Lint the Jinja templates"
+run = "uv run --locked j2lint template -i jinja-statements-delimiter single-statement-per-line jinja-statements-indentation"
+
+[tasks.format]
+description = "Fix markdown formatting"
+run = "rumdl fmt ."
+
+[tasks.check-renovate]
+description = "Check this repo's and the generated projects' Renovate configs"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+cp template/.github/*renovate.json* "$scratch/renovate.json"
+npx --yes --package renovate -- renovate-config-validator --strict .github/renovate.json "$scratch/renovate.json"
+'''
+
+[tasks.changelog]
+description = "Show the changelog entries the next release will get"
+run = "git-cliff --unreleased --strip all"
+
+# --- Testing the template -------------------------------------------------
+
+[tasks.clean]
+description = "Delete the rendered variants"
+run = "rm -rf .ctt"
+
+[tasks.render]
+description = "Render every ctt.toml variant into a fresh .ctt/"
+depends = ["clean"]
+run = "uv run --locked ctt"
+
+[tasks.test]
+description = "Render every variant, then lint and test them in parallel"
+depends = ["render"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+tasks=()
+for dir in .ctt/*/; do
+  tasks+=(::: test-project "$dir")
+done
+MISE_TASK_OUTPUT=keep-order mise "${tasks[@]:1}"
+'''
+
+[tasks.test-project]
+description = "Lint and test one generated project"
+usage = 'arg "<dir>" help="Generated project"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$usage_dir"
+uv sync --group lint
+uv run ruff format --check --diff .
+uv run ruff check .
+uv sync --all-extras --all-groups
+uv run pytest
+if [ -d tests/bats ]; then
+  [ -d .git ] || git init -q -b main
+  bats tests/bats
+fi
+'''
+
+[tasks.test-update]
+description = "Check that a project from the latest release updates to this working tree and can add mise"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+tag=$(git describe --tags --abbrev=0)
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+project="$scratch/project"
+uv run --locked copier copy --quiet --trust --skip-tasks --defaults --vcs-ref "$tag" \
+  -d project_name="Update Test" \
+  -d 'structure=["data", "visualization", "features", "models", "notebooks", "reports"]' \
+  -d 'tooling=["github_actions", "releases", "rumdl", "renovate", "semgrep", "pypi", "image", "bats"]' \
+  "$PWD" "$project"
+git -C "$project" init -q -b main
+git -C "$project" add -A
+git -C "$project" -c user.name=test -c user.email=test@example.invalid commit -qm "copy $tag"
+uv run --locked copier update --quiet --trust --skip-tasks --defaults --vcs-ref HEAD --conflict inline \
+  -d 'task_runner=["just", "mise"]' "$project"
+conflicts=$(git -C "$project" diff --name-only --diff-filter=U)
+if [ -n "$conflicts" ]; then
+  printf 'Updating a %s project conflicts in:\n%s\n' "$tag" "$conflicts" >&2
+  exit 1
+fi
+echo "A $tag project updates to this working tree without conflicts."
+'''
+
+# --- Generated projects ---------------------------------------------------
+
+[tasks.new]
+description = "Create a project from this working tree, e.g. mise new ../demo -d project_name=Demo"
+run = 'uv run --locked copier copy --trust --vcs-ref HEAD "$PWD"'
+raw = true
+
+[tasks.update]
+description = "Update a generated project to the latest template release"
+run = "uv run --locked copier update --trust --defaults --conflict inline"

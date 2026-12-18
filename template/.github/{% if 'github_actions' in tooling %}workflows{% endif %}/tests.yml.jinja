@@ -49,10 +49,14 @@ jobs:
           uv run pytest --cov=src/{{ module_name }} --cov-report=term-missing:skip-covered --junitxml=pytest.xml \
           | tee pytest-coverage.txt
 {%- if 'bats' in tooling %}
-      - name: Install bats and just
-        run: sudo apt-get update && sudo apt-get install -y bats just
-      - name: justfile tests
-        run: just test-bats
+      - name: Install bats{{ ' and just' if 'just' in task_runner else '' }}
+        run: sudo apt-get update && sudo apt-get install -y bats{{ ' just' if 'just' in task_runner else '' }}
+{%- if 'mise' in task_runner %}
+      - name: Install mise
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+{%- endif %}
+      - name: bats tests
+        run: bats tests/bats
 {%- endif %}
       - name: Pytest coverage comment
         uses: MishaKav/pytest-coverage-comment@4cfb48edc8f875ac019afdcfd97c48d78ad2b723 # v1.13.1

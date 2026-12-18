@@ -1,5 +1,6 @@
+{%- set install = 'mise packages' if runner == 'mise' else 'just install' -%}
 #!/usr/bin/env bats
-# Runs the real recipes in a throwaway copy of this project, never in the working tree.
+# Runs the real {{ runner }} commands in a throwaway copy of this project, never in the working tree.
 
 bats_require_minimum_version 1.5.0
 
@@ -19,32 +20,31 @@ setup() {
       cp -P "$file" "$project/$file"
     done
   cd "$project"
-  [ -f justfile ]
 }
 
 @test "install creates a missing lock file and installs the package from src" {
   rm -f uv.lock
-  just install
+  {{ install }}
   [ -s uv.lock ]
   run -0 .venv/bin/python -c 'import {{ module_name }}; print({{ module_name }}.__file__)'
   [ "$output" = "$(pwd -P)/src/{{ module_name }}/__init__.py" ]
 }
 
 @test "install refuses a stale lock file and update repairs it" {
-  just install
+  {{ install }}
   uv add --frozen iniconfig
   cp uv.lock before.lock
 
-  run ! just install
+  run ! {{ install }}
   cmp uv.lock before.lock
 
-  just update
+  {{ runner }} update
   run ! cmp -s uv.lock before.lock
-  just install
+  {{ install }}
 }
 
 @test "setup installs a pre-commit hook that blocks a broken commit" {
-  just setup
+  {{ runner }} setup
   [ "$(git symbolic-ref --short HEAD)" = main ]
   git add -A
   git commit -q --no-verify -m baseline
@@ -64,7 +64,7 @@ setup() {
 {%- if 'notebooks' in structure %}
 
 @test "setup installs a git filter that strips notebook outputs" {
-  just setup
+  {{ runner }} setup
   cat > notebooks/bats_probe.ipynb <<'NOTEBOOK'
 {"cells": [{"cell_type": "code", "execution_count": 7, "id": "probe", "metadata": {},
   "outputs": [{"name": "stdout", "output_type": "stream", "text": ["secret-output\n"]}],
@@ -81,13 +81,13 @@ NOTEBOOK
 {%- endif %}
 
 @test "test-cov reports measured coverage and fails when a test fails" {
-  just install
+  {{ install }}
   rm -rf tests
   mkdir tests
   printf 'def called():\n    return 1\n\n\ndef uncalled():\n    return 2\n' > src/{{ module_name }}/bats_probe.py
   printf 'from {{ module_name }}.bats_probe import called\n\n\ndef test_probe():\n    assert called() == 1\n' > tests/test_probe.py
 
-  just test-cov
+  {{ runner }} test-cov
   [ -s coverage.xml ]
   [ -s htmlcov/index.html ]
   run -0 sed -n '/^SF:.*bats_probe\.py$/,/^end_of_record$/p' lcov.info
@@ -95,6 +95,6 @@ NOTEBOOK
   [[ "$output" == *"DA:6,0"* ]]
 
   printf 'def test_probe():\n    assert False\n' > tests/test_probe.py
-  run ! just test-cov
+  run ! {{ runner }} test-cov
   [[ "$output" == *"1 failed"* ]]
 }
