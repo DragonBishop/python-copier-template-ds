@@ -30,6 +30,7 @@ postprocessors = [
 
 [remote]
 offline = true
+github = { owner = "DragonBishop", repo = "python-copier-template-ds" }
 
 [git]
 # Removes the padding in Renovate's tables

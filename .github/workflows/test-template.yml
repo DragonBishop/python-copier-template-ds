@@ -18,22 +18,16 @@ jobs:
           fetch-depth: 0
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - name: "Set up Python"
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version-file: ".python-version"
-      - name: Install dev tools
-        run: uv sync --group dev --frozen
-      - name: Install bats and just
-        run: sudo apt-get update && sudo apt-get install -y bats just
+      - name: Install the tools
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - name: Render, lint and test each template variant
         env:
           RUFF_OUTPUT_FORMAT: github
-        run: just test
+        run: mise test
       - name: Verify Renovate skips Copier template updates
         run: |
           for config in .github/renovate.json .ctt/ci/.github/renovate.json; do
             jq -e '.copier.enabled == false' "$config"
           done
       - name: Update a project from the latest release
-        run: just test-update
+        run: mise test-update
