@@ -7,6 +7,7 @@ tooling = []
 
 [output.".ctt/ci"]
 tooling = ["github_actions", "releases", "rumdl", "renovate", "semgrep", "pypi", "image", "bats"]
+task_runner = ["just", "mise"]
 
 [output.".ctt/no-notebooks"]
 structure = ["data", "visualization", "reports"]
@@ -20,3 +21,7 @@ tooling = ["github_actions", "releases", "pypi"]
 [output.".ctt/minimal"]
 structure = []
 tooling = []
+
+[output.".ctt/mise"]
+task_runner = ["mise"]
+tooling = ["github_actions", "bats"]

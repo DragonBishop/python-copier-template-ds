@@ -12,7 +12,7 @@ A generated project can also include:
 * Weekly dependency PRs from Renovate
 * Semgrep scanning
 * PyPI publishing and a container image on ghcr.io
-* bats tests for the `justfile`
+* bats tests for the `just` and `mise` commands
 * Markdown linting with rumdl
 
 The template keeps generated projects current. It owns their tooling config, workflows, and base dev dependencies, and each template release reaches existing projects through `copier update`. Every release has an entry in [`CHANGELOG.md`](CHANGELOG.md).
@@ -118,11 +118,7 @@ uv run nbwipers install local
 
 ### [bats](https://github.com/bats-core/bats-core)
 
-With `bats` in `tooling`, `tests/bats/justfile.bats` runs the `justfile` recipes in a temporary copy of the project and checks the results. Install bats 1.5 or later, then run
-
-```shell
-just test-bats
-```
+With `bats` in `tooling`, `tests/bats/` runs the `just` or `mise` commands in a temporary copy of the project and checks the results. Install bats 1.5 or later, then run `just test-bats` or `mise test-bats`.
 
 ### [prek](https://github.com/j178/prek)
 
@@ -176,7 +172,7 @@ mise install
 | `mise render` | Render every `ctt.toml` variant into `.ctt/`. Stage new template files first, because `ctt` skips untracked files. |
 | `mise test` | Render every variant, then run `ruff`, `pytest`, and the bats tests against them in parallel. |
 | `mise test-project <dir>` | Lint and test one generated project. |
-| `mise test-update` | Check that a project generated at the latest release updates to the working tree without conflicts. |
+| `mise test-update` | Check that a project generated at the latest release updates to the working tree and adds `mise` without conflicts. |
 | `mise clean` | Delete the rendered variants. |
 | `mise new <dest> [answers]` | Create a project from the working tree, e.g. `mise new ../demo -d project_name="Demo"`. |
 | `mise update <project>` | Update a generated project to the latest template release. |
@@ -233,7 +229,7 @@ CI runs `mise lint` (`lint.yml`) and `mise test` and `mise test-update` (`test-t
 │   │       └── {% if 'models' in structure %}models{% endif %}/
 │   ├── tests/
 │   │   ├── {% if 'bats' in tooling %}bats{% endif %}/
-│   │   │   └── justfile.bats.jinja
+│   │   │   └── {% yield runner from task_runner %}{{ runner }}{% endyield %}.bats.jinja
 │   ├── {% if 'just' in task_runner %}justfile{% endif %}.jinja
 │   ├── {% if 'mise' in task_runner %}mise.toml{% endif %}.jinja
 │   ├── .pre-commit-config.yaml.jinja
@@ -265,7 +261,7 @@ CI runs `mise lint` (`lint.yml`) and `mise test` and `mise test-update` (`test-t
   * **`{{ _copier_conf.answers_file }}.jinja`**: Renders `.copier-answers.yml` into the generated project, recording the answers used for later `copier update` runs.
   * **`.github/ISSUE_TEMPLATE/`**: Copied into the generated project as-is.
   * **`.github/{% if 'github_actions' in tooling %}workflows{% endif %}/`**: Only included when `tooling` has `github_actions`. `lint.yml` runs ruff; `tests.yml.jinja` runs pytest with coverage, plus the bats tests with `bats`. `release.yml` (with `releases`) runs commit lint plus release-please, with git-cliff committing `CHANGELOG.md` onto the release PR. `semgrep.yml` (with `semgrep`) runs `semgrep ci` on pushes, PRs, and manual runs with the `SEMGREP_APP_TOKEN` secret. `publish.yml` (with `pypi`) publishes to PyPI on release. `image.yml` (with `image`) builds `Containerfile` and pushes it to ghcr.io on release.
-  * **`tests/{% if 'bats' in tooling %}bats{% endif %}/`**: Tests for the `justfile` recipes, only included when `tooling` has `bats`.
+  * **`tests/{% if 'bats' in tooling %}bats{% endif %}/`**: Tests for the `just` and `mise` commands, one file per `task_runner` choice, only included when `tooling` has `bats`.
   * **`{% if 'image' in tooling %}Containerfile{% endif %}.jinja`**: Installs the package and its locked dependencies into `/app/.venv` on a `python:<python_version>-slim` base, removes pip, and runs as UID 1000. Renovate bumps its base images.
   * **`.github/{% if 'releases' in tooling %}cliff.toml{% endif %}`**, **`.github/{% if 'releases' in tooling %}release-please-config.json{% endif %}.jinja`**, **`.github/{% if 'releases' in tooling %}.release-please-manifest.json{% endif %}`**: Changelog and release-please config for the generated project, only included when `tooling` has `releases`. Uses `release-type: python`, which bumps `__version__` in the module's `__init__.py`.
   * **`.github/{% if 'renovate' in tooling %}renovate.json{% endif %}`**: Renovate config for the generated project, only included when `tooling` has `renovate`. Enables the `pre-commit` manager (off by default in Renovate), monthly lock-file maintenance, and semantic `build(deps)` commits. Turns off the `copier` manager, so template updates come only from running `copier update`. Renovate also skips what the template owns: the base dependencies (`ipykernel`, `nbwipers`, `prek`, `pytest`, `pytest-cov`, and `ruff`), the template's pre-commit hooks, and the template's workflows. Update those in this template and propagate them with Copier. Renovate groups eligible updates, including majors and digests, into one weekly tooling PR and includes an update table in the commit body.
@@ -280,7 +276,7 @@ CI runs `mise lint` (`lint.yml`) and `mise test` and `mise test-update` (`test-t
   * **`.pre-commit-config.yaml.jinja`**, **`pyproject.toml.jinja`**, **`.python-version.jinja`**, **`.gitignore.jinja`**, **`.gitattributes`**: Generated project's root-level tooling config.
 * **`copier.yml`**: The questions and defaults documented in [Template Options](#template-options).
 * **`mise.toml`**, **`mise.lock`**: The pinned tools and the tasks for developing this repository. See [Development](#development).
-* **`ctt.toml`**: [copier-template-tester](https://github.com/KyleKing/copier-template-tester) scenarios: `ci` (every `tooling` option), `no-ci` (no `tooling`), `no-notebooks` (with `bats`), `data-science` (every `structure` option, PyPI publishing with only the tooling it requires), and `minimal` (nothing selected). Rendered into `.ctt/` by `uv run ctt`.
+* **`ctt.toml`**: [copier-template-tester](https://github.com/KyleKing/copier-template-tester) scenarios: `ci` (every `tooling` option, with `just` and `mise`), `mise` (`mise` alone, with `bats`), `no-ci` (no `tooling`), `no-notebooks` (with `bats`), `data-science` (every `structure` option, PyPI publishing with only the tooling it requires), and `minimal` (nothing selected). Rendered into `.ctt/` by `mise render`.
 * **`.github/cliff.toml`**, **`.github/release-please-config.json`**, **`.github/.release-please-manifest.json`**: This repository's own git-cliff and release-please configuration. Uses `release-type: simple`, with `toml` `extra-files` entries for `pyproject.toml`'s `version` and this repository's `uv.lock` entry. `build(deps)` commits cut patch releases. Commits that only touch `.github/` do not cut a release.
 * **`.github/renovate.json`**: This repository's Renovate config. Sends every update, for the template and this repository's tooling, as one weekly `build(deps)` PR, with monthly lock-file maintenance. Turns off the `copier` manager.
 * **`.yamllint.yml`**: `yamllint` config for this repository's own YAML.

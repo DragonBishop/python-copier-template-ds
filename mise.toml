@@ -91,7 +91,7 @@ fi
 '''
 
 [tasks.test-update]
-description = "Check that a project from the latest release updates to this working tree without conflicts"
+description = "Check that a project from the latest release updates to this working tree and can add mise"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
@@ -107,7 +107,8 @@ uv run --locked copier copy --quiet --trust --skip-tasks --defaults --vcs-ref "$
 git -C "$project" init -q -b main
 git -C "$project" add -A
 git -C "$project" -c user.name=test -c user.email=test@example.invalid commit -qm "copy $tag"
-uv run --locked copier update --quiet --trust --skip-tasks --defaults --vcs-ref HEAD --conflict inline "$project"
+uv run --locked copier update --quiet --trust --skip-tasks --defaults --vcs-ref HEAD --conflict inline \
+  -d 'task_runner=["just", "mise"]' "$project"
 conflicts=$(git -C "$project" diff --name-only --diff-filter=U)
 if [ -n "$conflicts" ]; then
   printf 'Updating a %s project conflicts in:\n%s\n' "$tag" "$conflicts" >&2
