@@ -37,6 +37,16 @@ python_version:
   help: Python version
   default: 3.14.7
 
+task_runner:
+  type: str
+  multiselect: true
+  help: Task runner
+  choices:
+    "just: justfile": just
+    "mise: mise.toml": mise
+  default: [just]
+  validator: "{% if not task_runner %}Choose at least one.{% endif %}"
+
 tooling:
   type: str
   multiselect: true
@@ -79,7 +89,7 @@ _exclude:
 
 # copy only: on update it runs before local changes are re-applied.
 _tasks:
-  - command: "just setup"
+  - command: "{{ task_runner | first }} setup"
     when: "{{ _copier_operation == 'copy' }}"
 
 # bats/ moved to tests/bats/ after v2.5.0, and updates skip tests/.
@@ -110,3 +120,10 @@ _migrations:
           git show "HEAD:./$file" > ".github/$file"
         fi
       done
+  # mise.toml joined the template after v2.6.1. This keeps the project's own copy.
+  - version: v2.6.2
+    when: "{{ _stage == 'after' }}"
+    command: |
+      if git cat-file -e HEAD:./mise.toml 2>/dev/null; then
+        git checkout --quiet HEAD -- mise.toml
+      fi

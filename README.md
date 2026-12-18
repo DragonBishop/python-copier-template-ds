@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Copier](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/copier-org/copier/master/img/badge/badge-grayscale-inverted-border-orange.json)](https://github.com/copier-org/copier)
 
-This is a [Copier](https://github.com/copier-org/copier) template for Python data analysis and data science projects. A generated project uses `uv` for packages and `just` for commands, and installs its code from `src/` as a package. Notebooks, reports, and extra subpackages are opt-in. Data files go in `data/`, which git ignores except for its `.gitignore` and `README.md`.
+This is a [Copier](https://github.com/copier-org/copier) template for Python data analysis and data science projects. A generated project uses `uv` for packages and `just`, `mise`, or both for commands, and installs its code from `src/` as a package. Notebooks, reports, and extra subpackages are opt-in. Data files go in `data/`, which git ignores except for its `.gitignore` and `README.md`.
 
 A generated project can also include:
 
@@ -17,7 +17,7 @@ A generated project can also include:
 
 The template keeps generated projects current. It owns their tooling config, workflows, and base dev dependencies, and each template release reaches existing projects through `copier update`. Every release has an entry in [`CHANGELOG.md`](CHANGELOG.md).
 
-The template is a fork of [Felix G. Williams's template](https://github.com/felixgwilliams/python-copier-template-ds/tree/main). It borrows the report and notebook scaffolding of Cookiecutter Data Science and replaces its `pip`/`make` workflow with `uv` and `just`.
+The template is a fork of [Felix G. Williams's template](https://github.com/felixgwilliams/python-copier-template-ds/tree/main). It borrows the report and notebook scaffolding of Cookiecutter Data Science and replaces its `pip`/`make` workflow with `uv` and `just` or `mise`.
 
 Create a project:
 
@@ -36,7 +36,7 @@ copier update --trust --defaults
 * [Template Options](#template-options)
 * [Features](#features)
   * [Project Structure](#project-structure)
-  * [just](#just)
+  * [just and mise](#just-and-mise)
   * [uv](#uv)
   * [nbwipers](#nbwipers)
   * [pytest](#pytest)
@@ -60,7 +60,8 @@ These `copier.yml` questions shape the generated project's structure:
 | `module_name` | `str` | snake_case `project_name` | Asked only when the snake_case form isn't a valid module name, e.g. `2026_oil_crisis`. Lowercase letters, digits, and underscores, not starting with a digit. |
 | `structure` | multi-select | `data`, `visualization`, `notebooks`, `reports` | `data`/`visualization`/`features`/`models` add subpackages to `src/{{module_name}}/`; `features` or `models` switch the README to data-science wording. `notebooks` adds starter notebooks; `reports` adds a write-up, cleaning log, and `figures/`. |
 | `python_version` | `str` | `3.14.7` | Pinned in `.python-version` and `requires-python`. |
-| `tooling` | multi-select | `github_actions`, `releases`, `rumdl`, `renovate` | `github_actions`: lint/test workflows. `releases`: release-please + git-cliff, plus commit lint ([Commits and PRs](#commits-and-prs)). `rumdl`: markdown linting. `renovate`: weekly dependency PRs ([Renovate app](https://github.com/apps/renovate) required; Python patches only). `semgrep`: Semgrep scan on pushes, PRs, and manual runs with your Semgrep AppSec Platform policies (`SEMGREP_APP_TOKEN` secret required). `pypi`: publishes to PyPI when a release is published. `image`: adds a `Containerfile` and pushes its image to ghcr.io when a release is published. `bats`: adds `tests/bats/justfile.bats` and `just test-bats` ([bats](#bats)). `releases` and `semgrep` need `github_actions`; `pypi` and `image` need `releases`. |
+| `task_runner` | multi-select | `just` | `just` adds a `justfile`; `mise` adds a `mise.toml`. Choose at least one. |
+| `tooling` | multi-select | `github_actions`, `releases`, `rumdl`, `renovate` | `github_actions`: lint/test workflows. `releases`: release-please + git-cliff, plus commit lint ([Commits and PRs](#commits-and-prs)). `rumdl`: markdown linting. `renovate`: weekly dependency PRs ([Renovate app](https://github.com/apps/renovate) required; Python patches only). `semgrep`: Semgrep scan on pushes, PRs, and manual runs with your Semgrep AppSec Platform policies (`SEMGREP_APP_TOKEN` secret required). `pypi`: publishes to PyPI when a release is published. `image`: adds a `Containerfile` and pushes its image to ghcr.io when a release is published. `bats`: adds `tests/bats/just.bats`, `tests/bats/mise.bats`, or both, to match `task_runner`, and a `test-bats` command ([bats](#bats)). `releases` and `semgrep` need `github_actions`; `pypi` and `image` need `releases`. |
 
 `Containerfile`, `notebooks/`, `reports/`, `src/`, and `tests/` are one-time scaffolding: `copier update` won't re-create or overwrite them once they exist.
 
@@ -74,13 +75,23 @@ Most work happens in Jupyter notebooks.
 `src/` holds an installable package with the functions and scripts shared across notebooks.
 Unit tests use [Pytest](https://docs.pytest.org/en/stable/).
 
-### [just](https://github.com/casey/just)
+### just and mise
 
-`just` is a command runner for project-specific commands.
-Run all the setup commands listed below with:
+[just](https://github.com/casey/just) and [mise](https://github.com/jdx/mise) run project-specific commands. `mise` can also install and pin command-line tools, listed under `[tools]` in `mise.toml`. `task_runner` chooses one or both.
+
+| `just` | `mise` | Use it to |
+| --- | --- | --- |
+| `just setup` | `mise setup` | Run all the setup commands listed below. |
+| `just install` | `mise packages` | Install the packages. |
+| `just update` | `mise update` | Update the packages and `uv.lock`. |
+| `just test-cov` | `mise test-cov` | Run the tests and write coverage reports. |
+| `just test-bats` | `mise test-bats` | Run the [bats](#bats) tests, with `bats` in `tooling`. |
+| `just git-setup` | `mise git-setup` | Set up the pre-commit hooks and the notebook filter. |
+
+To move an existing project from `just` to `mise`, change the answer during an update:
 
 ```shell
-just setup
+copier update --trust --defaults -d 'task_runner=["mise"]'
 ```
 
 ### [uv](https://github.com/astral-sh/uv)
@@ -125,7 +136,7 @@ The configuration is stored in `.pre-commit-config.yaml`, and includes basic fil
 
 ### Github Actions
 
-Optional GitHub workflows: a `lint` job that runs `ruff check` and `ruff format --check` and a `tests` job that runs `pytest`, plus `just test-bats` with `bats` (`github_actions`); a `release` workflow that versions with [release-please](https://github.com/googleapis/release-please) and commits a [git-cliff](https://github.com/orhun/git-cliff) `CHANGELOG.md` onto each release PR (`releases`); a Semgrep scan (`semgrep`); and an `image` workflow that builds `Containerfile` and pushes `ghcr.io/<owner>/<repo>:<version>` on each published release (`image`). `.yaml` issue templates are included.
+Optional GitHub workflows: a `lint` job that runs `ruff check` and `ruff format --check` and a `tests` job that runs `pytest`, plus the bats tests with `bats` (`github_actions`); a `release` workflow that versions with [release-please](https://github.com/googleapis/release-please) and commits a [git-cliff](https://github.com/orhun/git-cliff) `CHANGELOG.md` onto each release PR (`releases`); a Semgrep scan (`semgrep`); and an `image` workflow that builds `Containerfile` and pushes `ghcr.io/<owner>/<repo>:<version>` on each published release (`image`). `.yaml` issue templates are included.
 
 The `release` workflow authenticates release-please with a GitHub App: install a GitHub App with `Contents: Read and write` and `Pull requests: Read and write` permissions on the generated repo, then set two repository secrets: `RELEASE_PLEASE_APP_CLIENT_ID` and `RELEASE_PLEASE_APP_PRIVATE_KEY`.
 
@@ -133,7 +144,7 @@ The `release` workflow authenticates release-please with a GitHub App: install a
 
 A generated project's PRs must pass these checks:
 
-* **`lint` and `tests`** (`github_actions`): ruff and pytest must pass, plus the justfile tests with `bats`. With `releases`, `tests` is skipped on release-please PRs that only change version files and `CHANGELOG.md`.
+* **`lint` and `tests`** (`github_actions`): ruff and pytest must pass, plus the bats tests with `bats`. With `releases`, `tests` is skipped on release-please PRs that only change version files and `CHANGELOG.md`.
 * **Commit lint** (`releases`): every non-merge commit subject in the PR must be a [Conventional Commit](https://www.conventionalcommits.org/), `type(scope)!: description`, with `type` one of `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, or `revert`. release-please versions from the same messages: `feat` bumps the minor version, `fix` the patch, and `!` or a `BREAKING CHANGE:` footer the major. Renovate (`renovate`) writes semantic `build(deps)` commits, so its PRs pass. `build(deps)` commits appear in the changelog's Dependencies section, one line per updated package, and do not cut a release on their own.
 * **Semgrep** (`semgrep`): any finding fails the PR.
 
@@ -223,7 +234,8 @@ CI runs `mise lint` (`lint.yml`) and `mise test` and `mise test-update` (`test-t
 │   ├── tests/
 │   │   ├── {% if 'bats' in tooling %}bats{% endif %}/
 │   │   │   └── justfile.bats.jinja
-│   ├── justfile.jinja
+│   ├── {% if 'just' in task_runner %}justfile{% endif %}.jinja
+│   ├── {% if 'mise' in task_runner %}mise.toml{% endif %}.jinja
 │   ├── .pre-commit-config.yaml.jinja
 │   ├── pyproject.toml.jinja
 │   ├── .python-version.jinja
@@ -252,7 +264,7 @@ CI runs `mise lint` (`lint.yml`) and `mise test` and `mise test-update` (`test-t
 * **`template/`**: The Copier source tree. A path wrapped in `{% if %}`/`{% endif %}` is included when its condition holds, and `{{ variable }}` names are filled in, both from the answers in [Template Options](#template-options).
   * **`{{ _copier_conf.answers_file }}.jinja`**: Renders `.copier-answers.yml` into the generated project, recording the answers used for later `copier update` runs.
   * **`.github/ISSUE_TEMPLATE/`**: Copied into the generated project as-is.
-  * **`.github/{% if 'github_actions' in tooling %}workflows{% endif %}/`**: Only included when `tooling` has `github_actions`. `lint.yml` runs ruff; `tests.yml.jinja` runs pytest with coverage, plus `just test-bats` with `bats`. `release.yml` (with `releases`) runs commit lint plus release-please, with git-cliff committing `CHANGELOG.md` onto the release PR. `semgrep.yml` (with `semgrep`) runs `semgrep ci` on pushes, PRs, and manual runs with the `SEMGREP_APP_TOKEN` secret. `publish.yml` (with `pypi`) publishes to PyPI on release. `image.yml` (with `image`) builds `Containerfile` and pushes it to ghcr.io on release.
+  * **`.github/{% if 'github_actions' in tooling %}workflows{% endif %}/`**: Only included when `tooling` has `github_actions`. `lint.yml` runs ruff; `tests.yml.jinja` runs pytest with coverage, plus the bats tests with `bats`. `release.yml` (with `releases`) runs commit lint plus release-please, with git-cliff committing `CHANGELOG.md` onto the release PR. `semgrep.yml` (with `semgrep`) runs `semgrep ci` on pushes, PRs, and manual runs with the `SEMGREP_APP_TOKEN` secret. `publish.yml` (with `pypi`) publishes to PyPI on release. `image.yml` (with `image`) builds `Containerfile` and pushes it to ghcr.io on release.
   * **`tests/{% if 'bats' in tooling %}bats{% endif %}/`**: Tests for the `justfile` recipes, only included when `tooling` has `bats`.
   * **`{% if 'image' in tooling %}Containerfile{% endif %}.jinja`**: Installs the package and its locked dependencies into `/app/.venv` on a `python:<python_version>-slim` base, removes pip, and runs as UID 1000. Renovate bumps its base images.
   * **`.github/{% if 'releases' in tooling %}cliff.toml{% endif %}`**, **`.github/{% if 'releases' in tooling %}release-please-config.json{% endif %}.jinja`**, **`.github/{% if 'releases' in tooling %}.release-please-manifest.json{% endif %}`**: Changelog and release-please config for the generated project, only included when `tooling` has `releases`. Uses `release-type: python`, which bumps `__version__` in the module's `__init__.py`.
@@ -264,7 +276,8 @@ CI runs `mise lint` (`lint.yml`) and `mise test` and `mise test-update` (`test-t
   * **`data/.gitignore`**: Ignores everything in the generated project's `data/` folder except `.gitignore` and `README.md`.
   * **`tests/`**: `pytest` fixtures and an example test, always included.
   * **`pyproject.toml.jinja`** sets `exclude-newer = "7 days"` under `[tool.uv]`, a supply-chain cooldown; the generated `renovate.json` matches it with `minimumReleaseAge`.
-  * **`justfile.jinja`**, **`.pre-commit-config.yaml.jinja`**, **`pyproject.toml.jinja`**, **`.python-version.jinja`**, **`.gitignore.jinja`**, **`.gitattributes`**: Generated project's root-level tooling config.
+  * **`{% if 'just' in task_runner %}justfile{% endif %}.jinja`**, **`{% if 'mise' in task_runner %}mise.toml{% endif %}.jinja`**: The same project commands for `just` and `mise`, included to match `task_runner`.
+  * **`.pre-commit-config.yaml.jinja`**, **`pyproject.toml.jinja`**, **`.python-version.jinja`**, **`.gitignore.jinja`**, **`.gitattributes`**: Generated project's root-level tooling config.
 * **`copier.yml`**: The questions and defaults documented in [Template Options](#template-options).
 * **`mise.toml`**, **`mise.lock`**: The pinned tools and the tasks for developing this repository. See [Development](#development).
 * **`ctt.toml`**: [copier-template-tester](https://github.com/KyleKing/copier-template-tester) scenarios: `ci` (every `tooling` option), `no-ci` (no `tooling`), `no-notebooks` (with `bats`), `data-science` (every `structure` option, PyPI publishing with only the tooling it requires), and `minimal` (nothing selected). Rendered into `.ctt/` by `uv run ctt`.

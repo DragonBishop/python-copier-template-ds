@@ -1,0 +1,32 @@
+[tasks.packages]
+description = "Install the packages"
+run = "uv sync --all-groups --all-extras --inexact $([ ! -f uv.lock ] || echo --locked)"
+
+[tasks.setup]
+description = "Set up for development"
+depends = ["git-setup"]
+
+[tasks.test-cov]
+description = "Run the tests and write coverage reports"
+run = "uv run pytest --cov=src/{{ module_name }} --cov-report=lcov:lcov.info --cov-report=term-missing --cov-report html --cov-report xml"
+{%- if 'bats' in tooling %}
+
+[tasks.test-bats]
+description = "Test the project's commands in a throwaway copy of the project"
+run = "bats tests/bats"
+{%- endif %}
+
+[tasks.update]
+description = "Update packages and the uv lock file"
+run = "uv sync -U --all-groups --all-extras --inexact"
+
+[tasks.git-setup]
+description = "Set up {% if 'notebooks' in structure %}git filters (nbwipers) and {% endif %}pre-commit hooks"
+depends = ["packages"]
+run = [
+  "[ -d .git ] || git init -b main",
+{%- if 'notebooks' in structure %}
+  "uv run nbwipers install local",
+{%- endif %}
+  "uv run prek install",
+]
