@@ -1,3 +1,37 @@
+## [2.7.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.6.1...v2.7.0) - 2026-12-18
+
+### 🚀 Features
+
+- *(template)* Choose just, mise or both as the task runner ([0a9102c](https://github.com/DragonBishop/python-copier-template-ds/commit/0a9102c3afd339084363f42ada21f8d204d50682))
+
+### 🐛 Bug Fixes
+
+- *(template)* Run a release PR's checks once ([fbf9b6b](https://github.com/DragonBishop/python-copier-template-ds/commit/fbf9b6b19deaf6ee1f9a58ec3cff57e6358bc660))
+
+### ♻️ Refactor
+
+- *(renovate)* Merge the rules for what the template owns ([5662ca0](https://github.com/DragonBishop/python-copier-template-ds/commit/5662ca053fb967cc1b8f9cf4a42a662bfcdc9798))
+
+### 🧪 Testing
+
+- *(template)* Test the mise tasks with bats ([d406300](https://github.com/DragonBishop/python-copier-template-ds/commit/d406300eb08e3940b965ddd0142d03693ccb2bf7))
+
+### 📦 Dependencies
+
+- *(deps)* Update dependencies ([4727f67](https://github.com/DragonBishop/python-copier-template-ds/commit/4727f67e9fdef7c9cabec75de80b396a90dd9baa))
+  - `astral-sh/ruff-pre-commit` v0.17.6 → v0.17.7
+  - `googleapis/release-please-action` v5.0.0 → v5.0.2
+  - `prek` 0.6.0 → 0.6.1
+  - `ruff` 0.17.6 → 0.17.7
+  - `rvben/rumdl-pre-commit` v0.3.11 → v0.4.2
+  - `semgrep/semgrep` 1.188.0 → 1.189.0
+- *(deps)* Lock file maintenance ([fe701ae](https://github.com/DragonBishop/python-copier-template-ds/commit/fe701ae90b3afad019a689efb04762657156d182))
+
+### ⚙️ Miscellaneous Tasks
+
+- Develop the template with mise ([e2f5b59](https://github.com/DragonBishop/python-copier-template-ds/commit/e2f5b597e8227ef31dca9ff072f4789ead85ff26))
+- *(release)* Run the git-cliff version that mise.toml pins ([18a94cf](https://github.com/DragonBishop/python-copier-template-ds/commit/18a94cf956c4041802c52cd8cfa0052664a7619d))
+
 ## [2.6.1](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.6.0...v2.6.1) - 2026-12-16
 
 ### ♻️ Refactor
