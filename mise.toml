@@ -112,7 +112,7 @@ fi
 '''
 
 [tasks.test-update]
-description = "Check that a project from the latest release updates to this working tree and can add mise"
+description = "Check that a project from the latest release updates to this working tree and can add cluster tasks"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
@@ -129,13 +129,17 @@ git -C "$project" init -q -b main
 git -C "$project" add -A
 git -C "$project" -c user.name=test -c user.email=test@example.invalid commit -qm "copy $tag"
 uv run --locked copier update --quiet --trust --skip-tasks --defaults --vcs-ref HEAD --conflict inline \
-  -d 'task_runner=["just", "mise"]' "$project"
+  -d 'task_runner=["just", "mise"]' \
+  -d 'tooling=["github_actions", "releases", "rumdl", "renovate", "semgrep", "pypi", "image", "bats", "cluster"]' "$project"
 conflicts=$(git -C "$project" diff --name-only --diff-filter=U)
 if [ -n "$conflicts" ]; then
   printf 'Updating a %s project conflicts in:\n%s\n' "$tag" "$conflicts" >&2
   exit 1
 fi
 MISE_TRUSTED_CONFIG_PATHS="$project" mise -C "$project" lock --check
+for task in cluster-check publish-flow publish-ml; do
+  grep -Fxq "[tasks.$task]" "$project/mise.toml"
+done
 echo "A $tag project updates to this working tree without conflicts."
 '''
 
