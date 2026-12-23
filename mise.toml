@@ -59,9 +59,26 @@ description = "Render every ctt.toml variant into a fresh .ctt/"
 depends = ["clean"]
 run = "uv run --locked ctt"
 
+[tasks.test-locks]
+description = "Check every combination of generated Mise tools"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+for runners in '["mise"]' '["just","mise"]'; do
+  for tooling in '[]' '["bats"]' '["rumdl"]' '["bats","rumdl"]'; do
+    project=$(mktemp -d "$scratch/project.XXXXXX")
+    uv run --locked copier copy --quiet --trust --skip-tasks --defaults --vcs-ref HEAD \
+      -d project_name="Lock Test" -d "task_runner=$runners" -d "tooling=$tooling" "$PWD" "$project"
+    MISE_TRUSTED_CONFIG_PATHS="$project" mise -C "$project" lock --check
+  done
+done
+'''
+
 [tasks.test]
 description = "Render every variant, then lint and test them in parallel"
-depends = ["render"]
+depends = ["render", "test-locks"]
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
@@ -79,7 +96,11 @@ run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$usage_dir"
+if [ -f mise.toml ]; then
+  MISE_TRUSTED_CONFIG_PATHS="$PWD" mise lock --check
+fi
 uv sync --group lint
+uv lock --check
 uv run ruff format --check --diff .
 uv run ruff check .
 uv sync --all-extras --all-groups
@@ -114,6 +135,7 @@ if [ -n "$conflicts" ]; then
   printf 'Updating a %s project conflicts in:\n%s\n' "$tag" "$conflicts" >&2
   exit 1
 fi
+MISE_TRUSTED_CONFIG_PATHS="$project" mise -C "$project" lock --check
 echo "A $tag project updates to this working tree without conflicts."
 '''
 

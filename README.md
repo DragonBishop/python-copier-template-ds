@@ -60,7 +60,7 @@ These `copier.yml` questions shape the generated project's structure:
 | `module_name` | `str` | snake_case `project_name` | Asked only when the snake_case form isn't a valid module name, e.g. `2026_oil_crisis`. Lowercase letters, digits, and underscores, not starting with a digit. |
 | `structure` | multi-select | `data`, `visualization`, `notebooks`, `reports` | `data`/`visualization`/`features`/`models` add subpackages to `src/{{module_name}}/`; `features` or `models` switch the README to data-science wording. `notebooks` adds starter notebooks; `reports` adds a write-up, cleaning log, and `figures/`. |
 | `python_version` | `str` | `3.14.7` | Pinned in `.python-version` and `requires-python`. |
-| `task_runner` | multi-select | `just` | `just` adds a `justfile`; `mise` adds a `mise.toml`. Choose at least one. |
+| `task_runner` | multi-select | `just` | `just` adds a `justfile`; `mise` adds `mise.toml` and `mise.lock`. Choose at least one. |
 | `tooling` | multi-select | `github_actions`, `releases`, `rumdl`, `renovate` | `github_actions`: lint/test workflows. `releases`: release-please + git-cliff, plus commit lint ([Commits and PRs](#commits-and-prs)). `rumdl`: markdown linting. `renovate`: weekly dependency PRs ([Renovate app](https://github.com/apps/renovate) required; Python patches only). `semgrep`: Semgrep scan on pushes, PRs, and manual runs with your Semgrep AppSec Platform policies (`SEMGREP_APP_TOKEN` secret required). `pypi`: publishes to PyPI when a release is published. `image`: adds a `Containerfile` and pushes its image to ghcr.io when a release is published. `bats`: adds `tests/bats/just.bats`, `tests/bats/mise.bats`, or both, to match `task_runner`, and a `test-bats` command ([bats](#bats)). `releases` and `semgrep` need `github_actions`; `pypi` and `image` need `releases`. |
 
 `Containerfile`, `notebooks/`, `reports/`, `src/`, and `tests/` are one-time scaffolding: `copier update` won't re-create or overwrite them once they exist.
@@ -82,11 +82,15 @@ Unit tests use [Pytest](https://docs.pytest.org/en/stable/).
 | `just` | `mise` | Use it to |
 | --- | --- | --- |
 | `just setup` | `mise setup` | Run all the setup commands listed below. |
-| `just install` | `mise packages` | Install the packages. |
-| `just update` | `mise update` | Update the packages and `uv.lock`. |
+| `just install` | `mise run packages` | Install the packages. |
+| `just update` | `mise update` | Upgrade Python packages and refresh the selected runners’ lockfiles. |
 | `just test-cov` | `mise test-cov` | Run the tests and write coverage reports. |
 | `just test-bats` | `mise test-bats` | Run the [bats](#bats) tests, with `bats` in `tooling`. |
 | `just git-setup` | `mise git-setup` | Set up the pre-commit hooks and the notebook filter. |
+
+Generated Mise projects pin uv and any selected just, bats and rumdl tools. Run `mise trust` and `mise install` in the project. Keep `mise.lock` under version control. The template includes Linux x64 checksums. Renovate uses its native Mise manager for tool updates.
+
+After editing tool or Python dependencies, run `mise lock` or `uv lock` and stage the changed lockfile. Pre-commit hooks refresh the affected lockfile and CI checks both. Use `mise update` to upgrade Python dependencies and refresh both lockfiles.
 
 To move an existing project from `just` to `mise`, change the answer during an update:
 
@@ -171,6 +175,7 @@ mise install
 | `mise changelog` | Preview the changelog entries the next release will get. |
 | `mise render` | Render every `ctt.toml` variant into `.ctt/`. Stage new template files first, because `ctt` skips untracked files. |
 | `mise test` | Render every variant, then run `ruff`, `pytest`, and the bats tests against them in parallel. |
+| `mise test-locks` | Check all eight combinations of pinned Mise tools. |
 | `mise test-project <dir>` | Lint and test one generated project. |
 | `mise test-update` | Check that a project generated at the latest release updates to the working tree and adds `mise` without conflicts. |
 | `mise clean` | Delete the rendered variants. |
@@ -231,6 +236,7 @@ CI runs `mise lint` (`lint.yml`) and `mise test` and `mise test-update` (`test-t
 │   │   ├── {% if 'bats' in tooling %}bats{% endif %}/
 │   │   │   └── {% yield runner from task_runner %}{{ runner }}{% endyield %}.bats.jinja
 │   ├── {% if 'just' in task_runner %}justfile{% endif %}.jinja
+│   ├── {% if 'mise' in task_runner %}mise.lock{% endif %}.jinja
 │   ├── {% if 'mise' in task_runner %}mise.toml{% endif %}.jinja
 │   ├── .pre-commit-config.yaml.jinja
 │   ├── pyproject.toml.jinja
@@ -272,7 +278,7 @@ CI runs `mise lint` (`lint.yml`) and `mise test` and `mise test-update` (`test-t
   * **`data/.gitignore`**: Ignores everything in the generated project's `data/` folder except `.gitignore` and `README.md`.
   * **`tests/`**: `pytest` fixtures and an example test, always included.
   * **`pyproject.toml.jinja`** sets `exclude-newer = "7 days"` under `[tool.uv]`, a supply-chain cooldown; the generated `renovate.json` matches it with `minimumReleaseAge`.
-  * **`{% if 'just' in task_runner %}justfile{% endif %}.jinja`**, **`{% if 'mise' in task_runner %}mise.toml{% endif %}.jinja`**: The same project commands for `just` and `mise`, included to match `task_runner`.
+  * **`{% if 'just' in task_runner %}justfile{% endif %}.jinja`**, **`{% if 'mise' in task_runner %}mise.toml{% endif %}.jinja`**: Project commands for each selected runner. Mise also gets a matching `mise.lock`.
   * **`.pre-commit-config.yaml.jinja`**, **`pyproject.toml.jinja`**, **`.python-version.jinja`**, **`.gitignore.jinja`**, **`.gitattributes`**: Generated project's root-level tooling config.
 * **`copier.yml`**: The questions and defaults documented in [Template Options](#template-options).
 * **`mise.toml`**, **`mise.lock`**: The pinned tools and the tasks for developing this repository. See [Development](#development).
