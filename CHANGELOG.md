@@ -1,3 +1,19 @@
+## [2.8.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.7.0...v2.8.0) - 2026-12-23
+
+### 🚀 Features
+
+- *(cluster)* Add Mise checks and publishing for ETL and ML flows ([059118c](https://github.com/DragonBishop/python-copier-template-ds/commit/059118c94f85af3ebb8d2db9f1314caea657e5ec))
+
+### 🐛 Bug Fixes
+
+- *(mise)* Pin generated tools and keep both lockfiles in sync ([d6bdb13](https://github.com/DragonBishop/python-copier-template-ds/commit/d6bdb134c434caf73e44c33c7fd78368abb5b196))
+
+### 📦 Dependencies
+
+- *(deps)* Update googleapis/release-please-action action to v5.0.3 ([1b2826a](https://github.com/DragonBishop/python-copier-template-ds/commit/1b2826a7df76b03bd253ce5ca15d2ee8678bd382))
+  - `googleapis/release-please-action` v5.0.2 → v5.0.3
+- *(deps)* Lock file maintenance ([50d8018](https://github.com/DragonBishop/python-copier-template-ds/commit/50d801838d8942e40c43c872faa973b1776f4175))
+
 ## [2.7.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.6.1...v2.7.0) - 2026-12-18
 
 ### 🚀 Features
