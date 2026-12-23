@@ -2,17 +2,22 @@
 
 ### 🚀 Features
 
-- *(cluster)* Add Mise checks and publishing for ETL and ML flows ([059118c](https://github.com/DragonBishop/python-copier-template-ds/commit/059118c94f85af3ebb8d2db9f1314caea657e5ec))
+- *(cluster)* Add Mise checks and publishing for ETL and ML flows ([7be869e](https://github.com/DragonBishop/python-copier-template-ds/commit/7be869ec94bd9d5988decf902410cc84f52e5365))
 
 ### 🐛 Bug Fixes
 
-- *(mise)* Pin generated tools and keep both lockfiles in sync ([d6bdb13](https://github.com/DragonBishop/python-copier-template-ds/commit/d6bdb134c434caf73e44c33c7fd78368abb5b196))
+- *(mise)* Pin generated tools and keep both lockfiles in sync ([67a0099](https://github.com/DragonBishop/python-copier-template-ds/commit/67a0099b4177b539e278d2b3550d4e98f272e114))
 
 ### 📦 Dependencies
 
-- *(deps)* Update googleapis/release-please-action action to v5.0.3 ([1b2826a](https://github.com/DragonBishop/python-copier-template-ds/commit/1b2826a7df76b03bd253ce5ca15d2ee8678bd382))
+- *(deps)* Update googleapis/release-please-action action to v5.0.3 ([a0fccd0](https://github.com/DragonBishop/python-copier-template-ds/commit/a0fccd03e3d9d5487db1a9058257594dc15bbb5e))
   - `googleapis/release-please-action` v5.0.2 → v5.0.3
-- *(deps)* Lock file maintenance ([50d8018](https://github.com/DragonBishop/python-copier-template-ds/commit/50d801838d8942e40c43c872faa973b1776f4175))
+- *(deps)* Lock file maintenance ([762de52](https://github.com/DragonBishop/python-copier-template-ds/commit/762de5295dfbd439654ea712e7b3b2f31684d59e))
+  - `copier-template-tester` 3.0.0 → 3.0.1
+  - `corallium` 2.4.0 → 2.4.1
+  - `markdown-it-py` 4.3.0 → 4.4.0
+  - `platformdirs` 4.14.10 → 4.15.1
+  - `pyyaml` 6.0.4 → 6.0.5
 
 ## [2.7.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.6.1...v2.7.0) - 2026-12-18
 
@@ -42,6 +47,8 @@
   - `rvben/rumdl-pre-commit` v0.3.11 → v0.4.2
   - `semgrep/semgrep` 1.188.0 → 1.189.0
 - *(deps)* Lock file maintenance ([fe701ae](https://github.com/DragonBishop/python-copier-template-ds/commit/fe701ae90b3afad019a689efb04762657156d182))
+  - `platformdirs` 4.14.9 → 4.14.10
+  - `wcwidth` 0.9.5 → 0.9.6
 
 ### ⚙️ Miscellaneous Tasks
 
