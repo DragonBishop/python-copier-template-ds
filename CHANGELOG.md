@@ -7,6 +7,7 @@
 ### 🐛 Bug Fixes
 
 - *(mise)* Pin generated tools and keep both lockfiles in sync ([67a0099](https://github.com/DragonBishop/python-copier-template-ds/commit/67a0099b4177b539e278d2b3550d4e98f272e114))
+- *(changelog)* List package version changes for lock file maintenance ([ebd518d](https://github.com/DragonBishop/python-copier-template-ds/commit/ebd518dddb4e3aaad7696959a3f84d3b2469dff7))
 
 ### 📦 Dependencies
 
