@@ -1,4 +1,4 @@
-{%- set install = 'mise packages' if runner == 'mise' else 'just install' -%}
+{%- set install = 'mise run packages' if runner == 'mise' else 'just install' -%}
 #!/usr/bin/env bats
 # Runs the real {{ runner }} commands in a throwaway copy of this project, never in the working tree.
 
@@ -9,6 +9,9 @@ setup() {
   export GIT_AUTHOR_NAME=bats GIT_AUTHOR_EMAIL=bats@example.invalid
   export GIT_COMMITTER_NAME=bats GIT_COMMITTER_EMAIL=bats@example.invalid
   unset VIRTUAL_ENV
+{%- if 'mise' in task_runner %}
+  export MISE_TRUSTED_CONFIG_PATHS="$BATS_TEST_TMPDIR"
+{%- endif %}
 
   project="$BATS_TEST_TMPDIR/project"
   mkdir "$project"
@@ -98,3 +101,16 @@ NOTEBOOK
   run ! {{ runner }} test-cov
   [[ "$output" == *"1 failed"* ]]
 }
+{%- if runner == 'mise' %}
+
+@test "the mise hook restores a missing lockfile" {
+  git init -q -b main
+  git add mise.toml mise.lock .pre-commit-config.yaml
+  {{ install }}
+  rm mise.lock
+  run ! uv run prek run mise-lock --files mise.toml
+  [ -s mise.lock ]
+  mise lock --check
+  uv run prek run mise-lock --files mise.toml
+}
+{%- endif %}

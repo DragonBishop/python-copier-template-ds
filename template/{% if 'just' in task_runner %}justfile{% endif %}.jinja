@@ -21,8 +21,11 @@ test-bats:
   bats tests/bats
 {%- endif %}
 
-# update packages and uv lock file
+# update packages and lockfiles
 update:
+{%- if 'mise' in task_runner %}
+  mise lock
+{%- endif %}
   uv sync -U --all-groups --all-extras --inexact
 
 # set up {% if 'notebooks' in structure %}git filters (nbwipers) and {% endif %}pre-commit hooks

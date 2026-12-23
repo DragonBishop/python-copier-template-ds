@@ -23,6 +23,10 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install the tools
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - name: Check lockfiles
+        run: |
+          mise lock --check
+          uv lock --check
       - name: Render, lint and test each template variant
         env:
           RUFF_OUTPUT_FORMAT: github

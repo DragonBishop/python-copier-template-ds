@@ -89,7 +89,8 @@ _exclude:
 
 # copy only: on update it runs before local changes are re-applied.
 _tasks:
-  - command: "{{ task_runner | first }} setup"
+  - command: >-
+      {% if task_runner | first == 'mise' %}MISE_TRUSTED_CONFIG_PATHS="$PWD" {% endif %}{{ task_runner | first }} setup
     when: "{{ _copier_operation == 'copy' }}"
 
 # bats/ moved to tests/bats/ after v2.5.0, and updates skip tests/.

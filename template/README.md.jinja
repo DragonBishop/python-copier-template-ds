@@ -51,6 +51,7 @@ Brief description of the project, its purpose, and the main problem it solves.
 ├── justfile                # Command runner recipes (setup, tests, etc.)
 {% endif -%}
 {% if 'mise' in task_runner -%}
+├── mise.lock               # Locked tool downloads
 ├── mise.toml               # mise tasks (setup, tests, etc.)
 {% endif -%}
 {% if 'notebooks' in structure -%}
@@ -89,6 +90,10 @@ git clone https://github.com/username/{{ module_name }}.git
 cd {{ module_name }}
 ```
 
+{% if 'mise' in task_runner -%}
+Run `mise trust` and `mise install` to install the pinned tools. Commit both `mise.lock` and `uv.lock`. Run `mise update` to upgrade Python packages and refresh both lockfiles.
+
+{% endif -%}
 ### Option 1: uv
 
 ```bash
