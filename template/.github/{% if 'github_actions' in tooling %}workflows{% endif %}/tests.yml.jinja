@@ -39,25 +39,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+{%- if 'mise' in task_runner %}
+      - name: Install mise
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+{%- else %}
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+{%- endif %}
       - name: "Set up Python"
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: ".python-version"
+      - name: Check lockfiles
+        run: |
+{%- if 'mise' in task_runner %}
+          mise lock --check
+{%- endif %}
+          uv lock --check
       - name: Install the project
-        run: uv sync --all-extras --all-groups --frozen
+        run: uv sync --all-extras --all-groups --locked
       - name: unit tests
         run: |
           set -o pipefail && \
           uv run pytest --cov=src/{{ module_name }} --cov-report=term-missing:skip-covered --junitxml=pytest.xml \
           | tee pytest-coverage.txt
 {%- if 'bats' in tooling %}
+{%- if 'mise' not in task_runner %}
       - name: Install bats{{ ' and just' if 'just' in task_runner else '' }}
         run: sudo apt-get update && sudo apt-get install -y bats{{ ' just' if 'just' in task_runner else '' }}
-{%- if 'mise' in task_runner %}
-      - name: Install mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 {%- endif %}
       - name: bats tests
         run: bats tests/bats

@@ -22,3 +22,19 @@ repos:
     hooks:
       - id: rumdl      # Lint only (fails on issues)
       - id: rumdl-fmt  # Auto-format and fail if issues remain{% endif %}
+-   repo: local
+    hooks:
+{%- if 'mise' in task_runner %}
+    -   id: mise-lock
+        name: Refresh mise.lock
+        entry: mise lock
+        language: system
+        pass_filenames: false
+        files: ^mise\.(toml|lock)$
+{%- endif %}
+    -   id: uv-lock
+        name: Refresh uv.lock
+        entry: uv lock
+        language: system
+        pass_filenames: false
+        files: ^(pyproject\.toml|uv\.lock)$

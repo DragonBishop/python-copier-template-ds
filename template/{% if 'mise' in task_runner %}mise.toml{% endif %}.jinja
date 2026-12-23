@@ -1,3 +1,19 @@
+[settings]
+lockfile = true
+lockfile_platforms = ["linux-x64"]
+
+[tools]
+"aqua:astral-sh/uv" = "0.14.0"
+{%- if 'bats' in tooling %}
+"aqua:bats-core/bats-core" = "1.14.0"
+{%- endif %}
+{%- if 'just' in task_runner %}
+"aqua:casey/just" = "1.59.0"
+{%- endif %}
+{%- if 'rumdl' in tooling %}
+"aqua:rvben/rumdl" = "0.4.2"
+{%- endif %}
+
 [tasks.packages]
 description = "Install the packages"
 run = "uv sync --all-groups --all-extras --inexact $([ ! -f uv.lock ] || echo --locked)"
@@ -17,8 +33,8 @@ run = "bats tests/bats"
 {%- endif %}
 
 [tasks.update]
-description = "Update packages and the uv lock file"
-run = "uv sync -U --all-groups --all-extras --inexact"
+description = "Upgrade Python packages and refresh both lockfiles"
+run = ["mise lock", "uv sync -U --all-groups --all-extras --inexact"]
 
 [tasks.git-setup]
 description = "Set up {% if 'notebooks' in structure %}git filters (nbwipers) and {% endif %}pre-commit hooks"
