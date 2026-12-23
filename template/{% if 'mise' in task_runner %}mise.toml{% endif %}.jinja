@@ -46,3 +46,28 @@ run = [
 {%- endif %}
   "uv run prek install",
 ]
+{%- if 'cluster' in tooling %}
+
+[tasks.cluster-check]
+description = "Check the project with the cluster worker's dependency installer"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+: "${CLUSTER:?Set CLUSTER to your trusted data_science_cluster checkout}"
+if [[ "$CLUSTER" -ef "$PWD" ]]; then
+  echo "CLUSTER must point to the cluster checkout." >&2
+  exit 1
+fi
+exec mise -C "$CLUSTER" cluster-check
+'''
+{% for task, pool in [('publish-flow', 'etl-kubernetes'), ('publish-ml', 'ml-kubernetes')] %}
+[tasks.{{ task }}]
+description = "Publish a Prefect flow to {{ pool }} (name file.py:function [options])"
+depends = ["cluster-check"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+exec mise -C "$CLUSTER" publish-flow {{ pool }} "$@"
+'''
+{%- endfor %}
+{%- endif %}

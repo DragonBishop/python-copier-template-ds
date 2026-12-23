@@ -61,7 +61,7 @@ These `copier.yml` questions shape the generated project's structure:
 | `structure` | multi-select | `data`, `visualization`, `notebooks`, `reports` | `data`/`visualization`/`features`/`models` add subpackages to `src/{{module_name}}/`; `features` or `models` switch the README to data-science wording. `notebooks` adds starter notebooks; `reports` adds a write-up, cleaning log, and `figures/`. |
 | `python_version` | `str` | `3.14.7` | Pinned in `.python-version` and `requires-python`. |
 | `task_runner` | multi-select | `just` | `just` adds a `justfile`; `mise` adds `mise.toml` and `mise.lock`. Choose at least one. |
-| `tooling` | multi-select | `github_actions`, `releases`, `rumdl`, `renovate` | `github_actions`: lint/test workflows. `releases`: release-please + git-cliff, plus commit lint ([Commits and PRs](#commits-and-prs)). `rumdl`: markdown linting. `renovate`: weekly dependency PRs ([Renovate app](https://github.com/apps/renovate) required; Python patches only). `semgrep`: Semgrep scan on pushes, PRs, and manual runs with your Semgrep AppSec Platform policies (`SEMGREP_APP_TOKEN` secret required). `pypi`: publishes to PyPI when a release is published. `image`: adds a `Containerfile` and pushes its image to ghcr.io when a release is published. `bats`: adds `tests/bats/just.bats`, `tests/bats/mise.bats`, or both, to match `task_runner`, and a `test-bats` command ([bats](#bats)). `releases` and `semgrep` need `github_actions`; `pypi` and `image` need `releases`. |
+| `tooling` | multi-select | `github_actions`, `releases`, `rumdl`, `renovate` | `github_actions`: lint/test workflows. `releases`: release-please + git-cliff, plus commit lint ([Commits and PRs](#commits-and-prs)). `rumdl`: markdown linting. `renovate`: weekly dependency PRs ([Renovate app](https://github.com/apps/renovate) required; Python patches only). `semgrep`: Semgrep scan on pushes, PRs, and manual runs with your Semgrep AppSec Platform policies (`SEMGREP_APP_TOKEN` secret required). `pypi`: publishes to PyPI when a release is published. `image`: adds a `Containerfile` and pushes its image to ghcr.io when a release is published. `cluster` adds ETL and ML publishing (requires `mise`). `bats`: adds `tests/bats/just.bats`, `tests/bats/mise.bats`, or both, to match `task_runner`, and a `test-bats` command ([bats](#bats)). `releases` and `semgrep` need `github_actions`; `pypi` and `image` need `releases`. |
 
 `Containerfile`, `notebooks/`, `reports/`, `src/`, and `tests/` are one-time scaffolding: `copier update` won't re-create or overwrite them once they exist.
 
@@ -97,6 +97,23 @@ To move an existing project from `just` to `mise`, change the answer during an u
 ```shell
 copier update --trust --defaults -d 'task_runner=["mise"]'
 ```
+
+#### Publish to Data Science Cluster
+
+Choose `mise` in `task_runner` and `cluster` in `tooling`. Set `CLUSTER` to the absolute path of a trusted [cluster checkout](https://github.com/DragonBishop/data_science_cluster/blob/main/docs/FLOWS.md). Use the updated flows and MLflow images for the seven-day uv cutoff and `src/` imports.
+
+For an existing project, run `copier update --trust` and add `cluster` to your existing tooling choices. Keep your other selections.
+
+Commit `pyproject.toml` and `uv.lock` and push your flow to a public GitHub branch on `origin`. From the project root, substitute your flow names and entrypoints below.
+
+```bash
+export CLUSTER=/path/to/data_science_cluster
+mise cluster-check
+mise publish-flow load-sales flows/load.py:load_sales --cron '0 6 * * *'
+mise publish-ml train-sales flows/train.py:train --parameters '{"days": 7}'
+```
+
+Both publish tasks run `cluster-check` first. It checks local origin tracking refs and committed manifests, then uses the cluster installer to test the locked dependencies in a temporary Python 3.14 environment. It cannot verify remote visibility or run your flow. Publishing registers HEAD on `etl-kubernetes` or `ml-kubernetes`. Repeat `--cron` on every scheduled release. Omitting it clears the schedule.
 
 ### [uv](https://github.com/astral-sh/uv)
 
@@ -278,7 +295,7 @@ CI runs `mise lint` (`lint.yml`) and `mise test` and `mise test-update` (`test-t
   * **`data/.gitignore`**: Ignores everything in the generated project's `data/` folder except `.gitignore` and `README.md`.
   * **`tests/`**: `pytest` fixtures and an example test, always included.
   * **`pyproject.toml.jinja`** sets `exclude-newer = "7 days"` under `[tool.uv]`, a supply-chain cooldown; the generated `renovate.json` matches it with `minimumReleaseAge`.
-  * **`{% if 'just' in task_runner %}justfile{% endif %}.jinja`**, **`{% if 'mise' in task_runner %}mise.toml{% endif %}.jinja`**: Project commands for each selected runner. Mise also gets a matching `mise.lock`.
+  * **`{% if 'just' in task_runner %}justfile{% endif %}.jinja`**, **`{% if 'mise' in task_runner %}mise.toml{% endif %}.jinja`**: Project commands for each selected runner. Mise also gets a matching `mise.lock` and optional cluster tasks.
   * **`.pre-commit-config.yaml.jinja`**, **`pyproject.toml.jinja`**, **`.python-version.jinja`**, **`.gitignore.jinja`**, **`.gitattributes`**: Generated project's root-level tooling config.
 * **`copier.yml`**: The questions and defaults documented in [Template Options](#template-options).
 * **`mise.toml`**, **`mise.lock`**: The pinned tools and the tasks for developing this repository. See [Development](#development).
