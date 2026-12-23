@@ -59,9 +59,11 @@ tooling:
     "Semgrep: scanning (needs Actions + SEMGREP_APP_TOKEN)": semgrep
     "PyPI: publish on release (needs Releases)": pypi
     "Container image: publish to ghcr.io on release (needs Releases)": image
+    "cluster: publish ETL and ML flows to Data Science Cluster (needs mise)": cluster
     "bats: just/mise command tests (needs bats installed)": bats
   default: [github_actions, releases, rumdl, renovate]
   validator: >-
+    {% if 'cluster' in tooling and 'mise' not in task_runner %}cluster needs mise.{% endif %}
     {% set requires = {'releases': 'github_actions', 'semgrep': 'github_actions', 'pypi': 'releases', 'image': 'releases'} %}
     {% for option, required in requires.items() if option in tooling and required not in tooling %}
     {{ option }} needs {{ required }}.

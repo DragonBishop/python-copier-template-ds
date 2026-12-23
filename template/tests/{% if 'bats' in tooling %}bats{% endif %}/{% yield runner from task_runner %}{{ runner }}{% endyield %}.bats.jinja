@@ -114,3 +114,33 @@ NOTEBOOK
   uv run prek run mise-lock --files mise.toml
 }
 {%- endif %}
+{%- if runner == 'mise' and 'cluster' in tooling %}
+
+@test "both publishers check the project before forwarding the pool and options" {
+  export CLUSTER="$BATS_TEST_TMPDIR/mock cluster"
+  mkdir "$CLUSTER"
+  cat > "$CLUSTER/mise.toml" <<'TOML'
+[tasks.cluster-check]
+run = '''
+#!/usr/bin/env bash
+echo "$MISE_ORIGINAL_CWD" >> "$CLUSTER/checks"
+test -f "$CLUSTER/ready"
+'''
+
+[tasks.publish-flow]
+run = '''
+#!/usr/bin/env bash
+printf '%s\n' "$MISE_ORIGINAL_CWD" "$@" > "$CLUSTER/args"
+'''
+TOML
+  run ! mise publish-flow load flow.py:load
+  run ! mise publish-ml train train.py:train
+  [ ! -e "$CLUSTER/args" ]
+  touch "$CLUSTER/ready"
+  mise publish-flow load flow.py:load --cron '0 6 * * *'
+  printf '%s\n' "$project" etl-kubernetes load flow.py:load --cron '0 6 * * *' | diff - "$CLUSTER/args"
+  mise publish-ml train train.py:train --parameters '{"days": 7}'
+  printf '%s\n' "$project" ml-kubernetes train train.py:train --parameters '{"days": 7}' | diff - "$CLUSTER/args"
+  printf '%s\n' "$project" "$project" "$project" "$project" | diff - "$CLUSTER/checks"
+}
+{%- endif %}

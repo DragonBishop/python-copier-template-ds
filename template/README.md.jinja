@@ -141,6 +141,21 @@ uv run python -m {{ module_name }}.models.train_model
 ```
 {%- endif %}
 
+{% if 'cluster' in tooling -%}
+### Publish to Data Science Cluster
+
+Set `CLUSTER` to your trusted [cluster checkout](https://github.com/DragonBishop/data_science_cluster/blob/main/docs/FLOWS.md). Commit `pyproject.toml` and `uv.lock`, then push to a public GitHub branch on `origin`. Adapt these examples to your flow functions.
+
+```bash
+export CLUSTER=/path/to/data_science_cluster
+mise cluster-check
+mise publish-flow {{ module_name }}-load flows/load.py:load
+mise publish-ml {{ module_name }}-train flows/train.py:train
+```
+
+Both publish commands check the project and register the pushed commit with Prefect. Pass `--cron '0 6 * * *'` for a daily run at 06:00 UTC. Omitting `--cron` clears any existing schedule.
+
+{% endif -%}
 ## Methodology
 
 *Briefly describe the {{ 'data science' if modeling else 'data analysis' }} lifecycle for this project:*
