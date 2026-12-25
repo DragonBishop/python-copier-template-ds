@@ -1,3 +1,9 @@
+## [2.9.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.8.0...v2.9.0) - 2026-12-25
+
+### 🚀 Features
+
+- *(template)* Generate kebab-case filenames ([abe8734](https://github.com/DragonBishop/python-copier-template-ds/commit/abe8734a9010c5e83ae14d352ffbb306ca2de2a8))
+
 ## [2.8.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.7.0...v2.8.0) - 2026-12-23
 
 ### 🚀 Features
