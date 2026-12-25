@@ -234,10 +234,10 @@ CI runs `mise lint` (`lint.yml`) and `mise test` and `mise test-update` (`test-t
 │   │   └── {% if 'renovate' in tooling %}renovate.json{% endif %}
 │   ├── {% if 'image' in tooling %}Containerfile{% endif %}.jinja
 │   ├── {% if 'notebooks' in structure %}notebooks{% endif %}/
-│   │   ├── data_analysis_notebook.ipynb.jinja
-│   │   └── data_processing_notebook.ipynb.jinja
+│   │   ├── data-analysis-notebook.ipynb.jinja
+│   │   └── data-processing-notebook.ipynb.jinja
 │   ├── {% if 'reports' in structure %}reports{% endif %}/
-│   │   ├── cleaning_log.md.jinja
+│   │   ├── cleaning-log.md.jinja
 │   │   ├── REPORT.md.jinja
 │   │   └── figures/
 │   ├── README.md.jinja

@@ -56,14 +56,14 @@ Brief description of the project, its purpose, and the main problem it solves.
 {% endif -%}
 {% if 'notebooks' in structure -%}
 ├── notebooks               # Jupyter notebooks
-│   ├── data_processing_notebook.ipynb  # Data cleaning and integrity checks
-│   └── data_analysis_notebook.ipynb    # Exploratory analysis and findings
+│   ├── data-processing-notebook.ipynb  # Data cleaning and integrity checks
+│   └── data-analysis-notebook.ipynb    # Exploratory analysis and findings
 {% endif -%}
 ├── pyproject.toml          # Configuration file for project and dependency management
 {% if 'reports' in structure -%}
 ├── reports                 # Generated analysis and documentation
 │   ├── REPORT.md           # Full write-up: summary, methodology, findings
-│   └── cleaning_log.md     # Running log of data-cleaning decisions
+│   └── cleaning-log.md     # Running log of data-cleaning decisions
 {% endif -%}
 ├── src
 │   └── {{ module_name }}{{ ' ' * (20 - module_name | length) }}# Importable package, installed in editable mode by `uv sync`
@@ -122,8 +122,8 @@ poetry shell
 *Explain how to run the project.{% if modeling %} Provide examples of the commands needed to run data pipelines, training scripts, or start up applications/dashboards.{% endif %}*
 
 {% if 'notebooks' in structure -%}
-Start with `notebooks/data_processing_notebook.ipynb` to clean and validate the data{% if 'reports' in structure %}, logging changes in `reports/cleaning_log.md` as you go{% endif %}.
-Move to `notebooks/data_analysis_notebook.ipynb` for exploratory analysis{% if 'reports' in structure %}, then write up findings in `reports/REPORT.md`{% endif %}.
+Start with `notebooks/data-processing-notebook.ipynb` to clean and validate the data{% if 'reports' in structure %}, logging changes in `reports/cleaning-log.md` as you go{% endif %}.
+Move to `notebooks/data-analysis-notebook.ipynb` for exploratory analysis{% if 'reports' in structure %}, then write up findings in `reports/REPORT.md`{% endif %}.
 
 {% endif -%}
 The package lives under `src/{{ module_name }}/` using an src layout. Once you've run `uv sync`, it installs in editable mode, so it's importable from notebooks and scripts anywhere in the project without extra path setup.
