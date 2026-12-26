@@ -1,0 +1,39 @@
+module_name := "{{ module_name }}"
+
+# list commands
+default:
+  @just --list
+
+## --- Project Setup --- ##
+
+# install the packages
+install:
+  {% raw %}{{ if path_exists("uv.lock") == "true" { "uv sync --all-groups --all-extras --locked --inexact" } else { "uv sync --all-groups --all-extras --inexact" } }}{% endraw %}
+
+# set up for development
+setup: install git-setup
+
+# run tests and write coverage reports
+test-cov:
+  uv run pytest --cov=src/{{ module_name }} --cov-report=lcov:lcov.info --cov-report=term-missing --cov-report html --cov-report xml
+{%- if 'bats' in tooling %}
+
+# test runner commands in a temporary copy
+test-bats:
+  bats tests/bats
+{%- endif %}
+
+# update packages and lockfiles
+update:
+{%- if 'mise' in task_runner %}
+  mise lock
+{%- endif %}
+  uv sync -U --all-groups --all-extras --inexact
+
+# set up {% if 'notebooks' in structure %}git filters (nbwipers) and {% endif %}pre-commit hooks
+git-setup:
+  @[ -d .git ] || git init -b main
+{%- if 'notebooks' in structure %}
+  uv run nbwipers install local
+{%- endif %}
+  uv run prek install
