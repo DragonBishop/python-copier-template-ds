@@ -1,0 +1,9 @@
+task_runner:
+  type: str
+  multiselect: true
+  help: Task runner
+  choices:
+    "just: justfile": just
+    "mise: mise.toml": mise
+  default: [just]
+  validator: "{% if not task_runner %}Choose at least one.{% endif %}"

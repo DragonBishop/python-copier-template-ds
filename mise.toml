@@ -27,7 +27,7 @@ run = "uv run --locked yamllint ."
 
 [tasks.lint-jinja]
 description = "Lint the Jinja templates"
-run = "uv run --locked j2lint template -i jinja-statements-delimiter single-statement-per-line jinja-statements-indentation"
+run = "uv run --locked j2lint template templates -i jinja-statements-delimiter single-statement-per-line jinja-statements-indentation"
 
 [tasks.format]
 description = "Fix markdown formatting"
