@@ -139,7 +139,7 @@ When releases are enabled, use [Conventional Commits](https://www.conventionalco
 
 ## Development
 
-[copier.yml](copier.yml) defines the project questions and renders [template/](template/). The root and standalone templates share the [runner question](templates/tooling/runners.yml).
+[copier.yml](copier.yml) defines the project questions and renders [templates/data-science/](templates/data-science/). The root and standalone templates share the [runner question](templates/tooling/runners.yml).
 
 Give each standalone template its own answers file. Add its paths to the [ownership table](#file-ownership) and cover them in the [composition tests](tests/integration/test_composition.py).
 

@@ -16,8 +16,7 @@ SCENARIOS = tomllib.loads((ROOT / "ctt.toml").read_text())
 def source(tmp_path_factory):
     path = tmp_path_factory.mktemp("source")
     shutil.copy(ROOT / "copier.yml", path)
-    for name in ("template", "templates"):
-        shutil.copytree(ROOT / name, path / name)
+    shutil.copytree(ROOT / "templates", path / "templates")
     return path
 
 

@@ -1,4 +1,4 @@
-_subdirectory: template
+_subdirectory: templates/data-science
 
 project_name:
   type: str
