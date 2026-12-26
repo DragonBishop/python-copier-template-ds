@@ -40,8 +40,9 @@ run = '''
 set -euo pipefail
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-cp template/.github/*renovate.json* "$scratch/renovate.json"
-npx --yes --package renovate -- renovate-config-validator --strict .github/renovate.json "$scratch/renovate.json"
+uv run --locked copier copy --quiet --trust --skip-tasks --defaults --vcs-ref HEAD \
+  -d project_name="Renovate Test" "$PWD" "$scratch/project"
+npx --yes --package renovate -- renovate-config-validator --strict .github/renovate.json "$scratch/project/.github/renovate.json"
 '''
 
 [tasks.changelog]
