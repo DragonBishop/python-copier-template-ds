@@ -2,13 +2,12 @@ _subdirectory: template
 
 project_name:
   type: str
-  help: Project name (Proper Case)
+  help: Project name
   validator: >-
-    {% if not (project_name | regex_search('^[A-Z0-9][A-Za-z0-9]*( [A-Z0-9][A-Za-z0-9]*)*$')) %}
-    Use Proper Case, e.g. My Project.
+    {% if not (project_name | regex_search('^[A-Za-z0-9]+( [A-Za-z0-9]+)*$')) %}
+    Use letters and digits separated by single spaces.
     {% endif %}
 
-# snake_case form: package, module, repo name. Asked only when the derived form isn't a valid module name.
 module_name:
   type: str
   help: Module name (snake_case, must not start with a digit)
@@ -36,17 +35,9 @@ python_version:
   type: str
   help: Python version
   default: 3.14.7
-
-task_runner:
-  type: str
-  multiselect: true
-  help: Task runner
-  choices:
-    "just: justfile": just
-    "mise: mise.toml": mise
-  default: [just]
-  validator: "{% if not task_runner %}Choose at least one.{% endif %}"
-
+---
+!include templates/tooling/runners.yml
+---
 tooling:
   type: str
   multiselect: true
@@ -69,14 +60,6 @@ tooling:
     {{ option }} needs {{ required }}.
     {% endfor %}
 
-_skip_if_exists:
-  - "Containerfile"
-  - "README.md"
-  - "notebooks/**"
-  - "reports/**"
-  - "src/**"
-  - "tests/**"
-
 _exclude:
   - "~*"
   - "*.py[co]"
@@ -84,18 +67,21 @@ _exclude:
   - ".git"
   - ".DS_Store"
   - ".svn"
-  - "{% if _copier_operation == 'update' %}notebooks{% endif %}"
-  - "{% if _copier_operation == 'update' %}reports{% endif %}"
-  - "{% if _copier_operation == 'update' %}src{% endif %}"
-  - "{% if _copier_operation == 'update' %}tests{% endif %}"
+  - |
+    {% if _copier_operation == 'update' %}
+    /README.md
+    /data
+    /notebooks
+    /reports
+    /src
+    /tests
+    {% endif %}
 
-# copy only: on update it runs before local changes are re-applied.
 _tasks:
   - command: >-
       {% if task_runner | first == 'mise' %}MISE_TRUSTED_CONFIG_PATHS="$PWD" {% endif %}{{ task_runner | first }} setup
     when: "{{ _copier_operation == 'copy' }}"
 
-# bats/ moved to tests/bats/ after v2.5.0, and updates skip tests/.
 _migrations:
   - version: v2.5.1
     when: "{{ _stage == 'before' }}"
@@ -112,7 +98,6 @@ _migrations:
         sed 's#BATS_TEST_DIRNAME/\.\."#BATS_TEST_DIRNAME/../.."#' "$file" > "$file.tmp"
         mv "$file.tmp" "$file"
       fi
-  # These files moved to .github/ after v2.6.0. This keeps the project's own copies.
   - version: v2.6.1
     when: "{{ _stage == 'after' }}"
     command: |
@@ -123,7 +108,6 @@ _migrations:
           git show "HEAD:./$file" > ".github/$file"
         fi
       done
-  # mise.toml joined the template after v2.6.1. This keeps the project's own copy.
   - version: v2.6.2
     when: "{{ _stage == 'after' }}"
     command: |
