@@ -1,0 +1,22 @@
+---
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: check-source
+spec:
+  params:
+    - name: required-file
+      type: string
+      default: README.md
+  workspaces:
+    - name: source
+  tasks:
+    - name: check-source
+      taskRef:
+        name: check-file
+      params:
+        - name: path
+          value: $(params.required-file)
+      workspaces:
+        - name: source
+          workspace: source

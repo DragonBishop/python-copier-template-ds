@@ -1,0 +1,12 @@
+_subdirectory: template
+_answers_file: .copier-github-actions.yml
+
+workflows:
+  type: str
+  multiselect: true
+  help: GitHub Actions workflows
+  choices:
+    Ansible and OpenTofu checks: infrastructure
+    Tekton manifest linting: tekton
+  default: [infrastructure]
+  validator: "{% if not workflows %}Choose at least one workflow.{% endif %}"

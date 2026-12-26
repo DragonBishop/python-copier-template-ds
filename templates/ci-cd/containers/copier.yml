@@ -1,0 +1,14 @@
+_subdirectory: template
+_answers_file: .copier-containers.yml
+
+_skip_if_exists:
+  - Containerfile
+
+python_version:
+  type: str
+  help: Python version for the uv application image
+  default: 3.14.7
+  validator: >-
+    {% if not (python_version | regex_search('^[0-9]+[.][0-9]+[.][0-9]+$')) %}
+    Use a Python version such as 3.14.7.
+    {% endif %}
