@@ -14,10 +14,10 @@
     "enabled": false
   },
   "github-actions": {
-    "managerFilePatterns": ["/^template/\\.github/.+\\.ya?ml(\\.jinja|\\{% endif %\\})?$/"]
+    "managerFilePatterns": ["/^(?:template/\\.github|templates/ci-cd/github-actions)/.+\\.ya?ml(\\.jinja|\\{% endif %\\})?$/"]
   },
   "dockerfile": {
-    "managerFilePatterns": ["/^template/.*Containerfile.*\\.jinja$/"]
+    "managerFilePatterns": ["/^templates/ci-cd/containers/template/Containerfile.*\\.jinja$/"]
   },
   "customManagers": [
     {
