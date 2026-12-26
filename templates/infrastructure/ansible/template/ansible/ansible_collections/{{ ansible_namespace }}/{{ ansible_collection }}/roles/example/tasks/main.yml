@@ -1,0 +1,3 @@
+- name: Show the managed host
+  ansible.builtin.debug:
+    var: inventory_hostname

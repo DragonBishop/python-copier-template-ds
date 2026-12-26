@@ -1,0 +1,6 @@
+- name: Check {{ project_name }} locally
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles:
+    - {{ ansible_namespace }}.{{ ansible_collection }}.example
