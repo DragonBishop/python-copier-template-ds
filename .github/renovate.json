@@ -23,7 +23,7 @@
     {
       "description": "PyPI pins in the template pyproject (\"pkg>=X.Y.Z\")",
       "customType": "regex",
-      "managerFilePatterns": ["/^template/pyproject\\.toml\\.jinja$/"],
+      "managerFilePatterns": ["/^templates/tooling/pyproject\\.toml\\.jinja$/"],
       "matchStrings": ["\"(?<depName>[A-Za-z0-9_.-]+)>=(?<currentValue>[0-9][^\",]*)\""],
       "datasourceTemplate": "pypi",
       "versioningTemplate": "pep440"
