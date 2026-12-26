@@ -3,51 +3,35 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Copier](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/copier-org/copier/master/img/badge/badge-grayscale-inverted-border-orange.json)](https://github.com/copier-org/copier)
 
-This is a [Copier](https://github.com/copier-org/copier) template for Python data analysis and data science projects. A generated project uses `uv` for packages and `just`, `mise`, or both for commands, and installs its code from `src/` as a package. Notebooks, reports, and extra subpackages are opt-in. Data files go in `data/`, which git ignores except for its `.gitignore` and `README.md`.
+Create a Python package with uv, just or mise, and optional notebooks and reports. Use the [standalone templates](#standalone-templates) to add infrastructure, CI or tooling to an existing repository.
 
-A generated project can also include:
+## Quick start
 
-* Lint and test workflows on GitHub Actions
-* Releases with release-please and a git-cliff changelog
-* Weekly dependency PRs from Renovate
-* Semgrep scanning
-* PyPI publishing and a container image on ghcr.io
-* bats tests for the `just` and `mise` commands
-* Markdown linting with rumdl
-
-The template keeps generated projects current. It owns their tooling config, workflows, and base dev dependencies, and each template release reaches existing projects through `copier update`. Every release has an entry in [`CHANGELOG.md`](CHANGELOG.md).
-
-The template is a fork of [Felix G. Williams's template](https://github.com/felixgwilliams/python-copier-template-ds/tree/main). It borrows the report and notebook scaffolding of Cookiecutter Data Science and replaces its `pip`/`make` workflow with `uv` and `just` or `mise`.
-
-Create a project:
+Install Copier, uv and your chosen runner. Review the template before using `--trust`, which allows Copier to run setup and migrations.
 
 ```shell
-copier copy https://github.com/DragonBishop/python-copier-template-ds.git path/to/destination
+copier copy --trust https://github.com/DragonBishop/python-copier-template-ds.git path/to/destination
 ```
 
-Update a project to the latest template release:
+Commit `.copier-answers.yml` with the project.
+
+## Updating a project
+
+From a clean checkout of the generated project, run `copier update --trust --defaults`. Review the diff and the [release notes](CHANGELOG.md).
+
+Copier leaves `README.md`, `data/`, `notebooks/`, `reports/`, `src/` and `tests/` at the project root untouched. It merges changes to all other template files, including `Containerfile` and the release manifest.
+
+To keep custom CI workflows while updating everything else, pass the paths on each update.
 
 ```shell
-copier update --trust --defaults
+copier update --trust --defaults \
+  --skip .github/workflows/lint.yml \
+  --skip .github/workflows/tests.yml
 ```
 
-## Table of Contents
+`--skip` preserves an existing file. Use `--exclude` to keep a path absent as well. Review `git status` and `git diff --check` for conflicts before committing.
 
-* [Template Options](#template-options)
-* [Features](#features)
-  * [Project Structure](#project-structure)
-  * [just and mise](#just-and-mise)
-  * [uv](#uv)
-  * [nbwipers](#nbwipers)
-  * [pytest](#pytest)
-  * [bats](#bats)
-  * [prek](#prek)
-  * [Github Actions](#github-actions)
-  * [Commits and PRs](#commits-and-prs)
-* [Development](#development)
-* [Repository Structure](#repository-structure)
-
----
+Run `uv lock` if dependencies changed.
 
 ## Standalone templates
 
@@ -99,173 +83,66 @@ copier recopy --answers-file .copier-ansible.yml --defaults --pretend
 
 If you used a relative source path, run the command from the original directory and pass the destination as the last argument.
 
-## Template Options
+## Template options
 
-These `copier.yml` questions shape the generated project's structure:
+| Question | Default | Details |
+| --- | --- | --- |
+| `project_name` | Required | Letters and digits separated by single spaces. The title keeps your capitalization. |
+| `module_name` | Lowercase project name with underscores | Copier prompts if the derived name starts with a digit. |
+| `structure` | `data`, `visualization`, `notebooks`, `reports` | Choose package directories (`data`, `visualization`, `features`, `models`), notebooks and reports. |
+| `python_version` | `3.14.7` | Sets `.python-version` and the minimum Python version in `pyproject.toml`. |
+| `task_runner` | `just` | Select just, mise or both. |
+| `tooling` | `github_actions`, `releases`, `rumdl`, `renovate` | See [Tooling](#tooling). |
 
-| Question | Type | Default | Effect |
-| --- | --- | --- | --- |
-| `project_name` | `str` | none | Proper Case, e.g. `My Project` or `2026 Oil Crisis`. Used as-is in titles; its snake_case form (`my_project`) names the package, module, and repo. |
-| `module_name` | `str` | snake_case `project_name` | Asked only when the snake_case form isn't a valid module name, e.g. `2026_oil_crisis`. Lowercase letters, digits, and underscores, not starting with a digit. |
-| `structure` | multi-select | `data`, `visualization`, `notebooks`, `reports` | `data`/`visualization`/`features`/`models` add subpackages to `src/{{module_name}}/`; `features` or `models` switch the README to data-science wording. `notebooks` adds starter notebooks; `reports` adds a write-up, cleaning log, and `figures/`. |
-| `python_version` | `str` | `3.14.7` | Pinned in `.python-version` and `requires-python`. |
-| `task_runner` | multi-select | `just` | `just` adds a `justfile`; `mise` adds `mise.toml` and `mise.lock`. Choose at least one. |
-| `tooling` | multi-select | `github_actions`, `releases`, `rumdl`, `renovate` | `github_actions`: lint/test workflows. `releases`: release-please + git-cliff, plus commit lint ([Commits and PRs](#commits-and-prs)). `rumdl`: markdown linting. `renovate`: weekly dependency PRs ([Renovate app](https://github.com/apps/renovate) required; Python patches only). `semgrep`: Semgrep scan on pushes, PRs, and manual runs with your Semgrep AppSec Platform policies (`SEMGREP_APP_TOKEN` secret required). `pypi`: publishes to PyPI when a release is published. `image`: adds a `Containerfile` and pushes its image to ghcr.io when a release is published. `cluster` adds ETL and ML publishing (requires `mise`). `bats`: adds `tests/bats/just.bats`, `tests/bats/mise.bats`, or both, to match `task_runner`, and a `test-bats` command ([bats](#bats)). `releases` and `semgrep` need `github_actions`; `pypi` and `image` need `releases`. |
+### Tooling
 
-`Containerfile`, `notebooks/`, `reports/`, `src/`, and `tests/` are one-time scaffolding: `copier update` won't re-create or overwrite them once they exist.
+| Option | Adds | Requires |
+| --- | --- | --- |
+| `github_actions` | Lint and test workflows | GitHub Actions |
+| `releases` | release-please, git-cliff and [commit checks](#commits-and-prs) | `github_actions` and a [GitHub App](#github-actions) |
+| `rumdl` | Markdown linting | — |
+| `renovate` | Weekly dependency PRs and monthly lockfile maintenance | [Renovate app](https://github.com/apps/renovate) |
+| `semgrep` | Scans on pushes, PRs and manual runs | `github_actions` and a `SEMGREP_APP_TOKEN` secret |
+| `pypi` | Package publication on release | `releases` |
+| `image` | Containerfile and image publication to ghcr.io on release | `releases` |
+| `cluster` | [ETL and ML publishing](https://github.com/DragonBishop/data_science_cluster/blob/main/docs/FLOWS.md) | `mise` |
+| `bats` | Runner tests | [Bats](https://github.com/bats-core/bats-core) 1.5+ |
 
----
-
-## Features
-
-### Project structure
-
-Most work happens in Jupyter notebooks.
-`src/` holds an installable package with the functions and scripts shared across notebooks.
-Unit tests use [Pytest](https://docs.pytest.org/en/stable/).
+## Generated projects
 
 ### just and mise
 
-[just](https://github.com/casey/just) and [mise](https://github.com/jdx/mise) run project-specific commands. `mise` can also install and pin command-line tools, listed under `[tools]` in `mise.toml`. `task_runner` chooses one or both.
+For mise projects, run `mise trust` and `mise install` before setup. Commit `mise.lock` alongside `uv.lock`.
 
 | `just` | `mise` | Use it to |
 | --- | --- | --- |
-| `just setup` | `mise setup` | Run all the setup commands listed below. |
+| `just setup` | `mise setup` | Install dependencies and configure Git hooks and filters. |
 | `just install` | `mise run packages` | Install the packages. |
 | `just update` | `mise update` | Upgrade Python packages and refresh the selected runners’ lockfiles. |
-| `just test-cov` | `mise test-cov` | Run the tests and write coverage reports. |
-| `just test-bats` | `mise test-bats` | Run the [bats](#bats) tests, with `bats` in `tooling`. |
 | `just git-setup` | `mise git-setup` | Set up the pre-commit hooks and the notebook filter. |
 
-Generated Mise projects pin uv and any selected just, bats and rumdl tools. Run `mise trust` and `mise install` in the project. Keep `mise.lock` under version control. The template includes Linux x64 checksums. Renovate uses its native Mise manager for tool updates.
+Switch an existing project to mise with `copier update --trust --defaults -d 'task_runner=["mise"]'`.
 
-After editing tool or Python dependencies, run `mise lock` or `uv lock` and stage the changed lockfile. Pre-commit hooks refresh the affected lockfile and CI checks both. Use `mise update` to upgrade Python dependencies and refresh both lockfiles.
+### Local checks
 
-To move an existing project from `just` to `mise`, change the answer during an update:
+Setup installs [prek](https://github.com/j178/prek) hooks for file hygiene, Ruff and lockfile updates. With notebooks enabled, [nbwipers](https://github.com/felixgwilliams/nbwipers) strips outputs on commit.
 
-```shell
-copier update --trust --defaults -d 'task_runner=["mise"]'
-```
+### GitHub Actions
 
-#### Publish to Data Science Cluster
+`lint.yml` runs Ruff. `tests.yml` checks lockfiles and runs pytest and optional Bats tests. Neither workflow invokes prek.
 
-Choose `mise` in `task_runner` and `cluster` in `tooling`. Set `CLUSTER` to the absolute path of a trusted [cluster checkout](https://github.com/DragonBishop/data_science_cluster/blob/main/docs/FLOWS.md). Use the updated flows and MLflow images for the seven-day uv cutoff and `src/` imports.
-
-For an existing project, run `copier update --trust` and add `cluster` to your existing tooling choices. Keep your other selections.
-
-Commit `pyproject.toml` and `uv.lock` and push your flow to a public GitHub branch on `origin`. From the project root, substitute your flow names and entrypoints below.
-
-```bash
-export CLUSTER=/path/to/data_science_cluster
-mise cluster-check
-mise publish-flow load-sales flows/load.py:load_sales --cron '0 6 * * *'
-mise publish-ml train-sales flows/train.py:train --parameters '{"days": 7}'
-```
-
-Both publish tasks run `cluster-check` first. It checks local origin tracking refs and committed manifests, then uses the cluster installer to test the locked dependencies in a temporary Python 3.14 environment. It cannot verify remote visibility or run your flow. Publishing registers HEAD on `etl-kubernetes` or `ml-kubernetes`. Repeat `--cron` on every scheduled release. Omitting it clears the schedule.
-
-### [uv](https://github.com/astral-sh/uv)
-
-[uv](https://github.com/astral-sh/uv) manages packages and the project environment.
-Set up the environment with
-
-```shell
-uv sync --all-groups --all-extras
-```
-
-### [nbwipers](https://github.com/felixgwilliams/nbwipers)
-
-`nbwipers` cleans Jupyter notebooks as they're committed.
-Set it up as a git filter with the following command.
-
-```shell
-uv run nbwipers install local
-```
-
-### [pytest](https://docs.pytest.org/en/stable/)
-
-`pytest` runs the unit tests with coverage.
-
-### [bats](https://github.com/bats-core/bats-core)
-
-With `bats` in `tooling`, `tests/bats/` runs the `just` or `mise` commands in a temporary copy of the project and checks the results. Install bats 1.5 or later, then run `just test-bats` or `mise test-bats`.
-
-### [prek](https://github.com/j178/prek)
-
-`prek` runs checks on your files before each commit. It's a Rust reimplementation of [pre-commit](https://github.com/pre-commit/pre-commit) and reads the same `.pre-commit-config.yaml` format. Set it up with
-
-```shell
-prek install --prepare-hooks
-```
-
-The configuration is stored in `.pre-commit-config.yaml`, and includes basic file hygiene and `ruff` check/format. When `tooling` includes `rumdl`, it also includes markdown linting with [rumdl](https://github.com/rvben/rumdl).
-
-### Github Actions
-
-Optional GitHub workflows: a `lint` job that runs `ruff check` and `ruff format --check` and a `tests` job that runs `pytest`, plus the bats tests with `bats` (`github_actions`); a `release` workflow that versions with [release-please](https://github.com/googleapis/release-please) and commits a [git-cliff](https://github.com/orhun/git-cliff) `CHANGELOG.md` onto each release PR (`releases`); a Semgrep scan (`semgrep`); and an `image` workflow that builds `Containerfile` and pushes `ghcr.io/<owner>/<repo>:<version>` on each published release (`image`). `.yaml` issue templates are included.
-
-The `release` workflow authenticates release-please with a GitHub App: install a GitHub App with `Contents: Read and write` and `Pull requests: Read and write` permissions on the generated repo, then set two repository secrets: `RELEASE_PLEASE_APP_CLIENT_ID` and `RELEASE_PLEASE_APP_PRIVATE_KEY`.
+For `releases`, install a GitHub App on the generated repository with read and write access to Contents and Pull requests. Set the repository secrets `RELEASE_PLEASE_APP_CLIENT_ID` and `RELEASE_PLEASE_APP_PRIVATE_KEY`. The workflow uses [release-please](https://github.com/googleapis/release-please) for versioning and [git-cliff](https://github.com/orhun/git-cliff) to update `CHANGELOG.md` on release PRs.
 
 ### Commits and PRs
 
-A generated project's PRs must pass these checks:
-
-* **`lint` and `tests`** (`github_actions`): ruff and pytest must pass, plus the bats tests with `bats`. With `releases`, `tests` is skipped on release-please PRs that only change version files and `CHANGELOG.md`.
-* **Commit lint** (`releases`): every non-merge commit subject in the PR must be a [Conventional Commit](https://www.conventionalcommits.org/), `type(scope)!: description`, with `type` one of `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, or `revert`. release-please versions from the same messages: `feat` bumps the minor version, `fix` the patch, and `!` or a `BREAKING CHANGE:` footer the major. Renovate (`renovate`) writes semantic `build(deps)` commits, so its PRs pass. `build(deps)` commits appear in the changelog's Dependencies section, one line per updated package, and do not cut a release on their own.
-* **Semgrep** (`semgrep`): any finding fails the PR.
-
-Squash merges replace a PR's commits with one commit titled after the PR, which the lint never checks. If you squash, give PRs Conventional Commit titles, or turn off squash merging:
-
-```shell
-gh api -X PATCH repos/{owner}/{repo} -F allow_squash_merge=false
-```
-
----
+When releases are enabled, use [Conventional Commits](https://www.conventionalcommits.org/) for non-merge commits. Allowed types are `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore` and `revert`. Mark incompatible changes with `!` or a `BREAKING CHANGE:` footer.
 
 ## Development
 
-[mise](https://mise.jdx.dev) installs the tools and runs the commands for developing this template. With mise and [uv](https://github.com/astral-sh/uv) installed, run this once:
+[copier.yml](copier.yml) defines the project questions and renders [template/](template/). The root and standalone templates share the [runner question](templates/tooling/runners.yml).
 
-```shell
-mise trust
-mise install
-```
+Give each standalone template its own answers file. Add its paths to the [ownership table](#file-ownership) and cover them in the [composition tests](tests/integration/test_composition.py).
 
-`mise.toml` pins [just](https://github.com/casey/just), [bats](https://github.com/bats-core/bats-core), [git-cliff](https://github.com/orhun/git-cliff), and [rumdl](https://github.com/rvben/rumdl). The tasks run [Copier](https://github.com/copier-org/copier), [copier-template-tester](https://github.com/KyleKing/copier-template-tester) (`ctt`), [yamllint](https://github.com/adrienverge/yamllint), and [j2lint](https://github.com/aristanetworks/j2lint) through uv. Run `mise tasks` to list the tasks.
-
-| Command | Use it to |
-| --- | --- |
-| `mise lint` | Lint this repository's markdown, YAML, and the Jinja templates under `template/`, in parallel. |
-| `mise format` | Fix markdown formatting. |
-| `mise check-renovate` | Validate this repository's `.github/renovate.json` and the one generated projects get. Needs Node.js 24.22.3 or later. |
-| `mise changelog` | Preview the changelog entries the next release will get. |
-| `mise render` | Render every `ctt.toml` variant into `.ctt/`. Stage new template files first, because `ctt` skips untracked files. |
-| `mise test` | Render every variant, then run `ruff`, `pytest`, and the bats tests against them in parallel. |
-| `mise test-locks` | Check all eight combinations of pinned Mise tools. |
-| `mise test-project <dir>` | Lint and test one generated project. |
-| `mise test-update` | Check that a project generated at the latest release updates to the working tree and adds `mise` without conflicts. |
-| `mise clean` | Delete the rendered variants. |
-| `mise new <dest> [answers]` | Create a project from the working tree, e.g. `mise new ../demo -d project_name="Demo"`. |
-| `mise update <project>` | Update a generated project to the latest template release. |
-
-CI runs `mise lint` (`lint.yml`) and `mise test` and `mise test-update` (`test-template.yml`). `semgrep.yml` scans the repo on PRs, pushes to `main`, and manual runs.
-
----
-
-## Repository Structure
-
-| To change | Start here |
-| --- | --- |
-| Root questions, setup and migrations | [copier.yml](copier.yml) and its YAML includes |
-| Generated project layout | [template/](template/), including conditional paths and Jinja includes |
-| Runner commands, tool pins and Python dependencies | [templates/tooling/](templates/tooling/) |
-| Ansible and OpenTofu checks | [templates/infrastructure/](templates/infrastructure/) |
-| Workflows, pipelines and container builds | [templates/ci-cd/](templates/ci-cd/) and [template/.github/](template/.github/) |
-| Render scenarios and tests | [ctt.toml](ctt.toml) and [tests/](tests/) |
-| Repository automation | [.github/workflows/](.github/workflows/) and [.github/renovate.json](.github/renovate.json) |
-
-The root template includes shared sources from `templates/`. Follow the include before editing a generated file. Keep the [standalone ownership table](#file-ownership) in sync when adding paths.
-
-Renovate leaves Copier updates to the project maintainer. For generated projects, update base dependencies, pre-commit hooks and managed workflows in the template, then distribute them through a template release. Renovate handles other eligible dependencies and limits Python updates to patches.
+[CI](.github/workflows/test-template.yml) runs unit, integration and system tests. The [ctt scenarios](ctt.toml) define the generated projects.
 
 This project is a fork of [Felix G. Williams's template](https://github.com/felixgwilliams/python-copier-template-ds/tree/main). The notebook and report layout draws on Cookiecutter Data Science.
