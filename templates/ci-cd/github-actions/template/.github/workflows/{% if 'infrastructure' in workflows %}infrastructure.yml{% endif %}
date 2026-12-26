@@ -1,0 +1,41 @@
+name: Infrastructure checks
+
+on:
+  pull_request:
+    paths:
+      - 'ansible/**'
+      - 'ansible.cfg'
+      - 'infra/**'
+      - '.github/workflows/infrastructure.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: hashFiles('ansible/ansible_collections/*/*/playbooks/site.yml') != ''
+      - name: Check Ansible
+        if: hashFiles('ansible/ansible_collections/*/*/playbooks/site.yml') != ''
+        run: |
+          uvx --from ansible-core==2.22.0 ansible-playbook -i localhost, --syntax-check \
+            ansible/ansible_collections/*/*/playbooks/site.yml
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        if: hashFiles('infra/*/plan/*.tf') != ''
+        with:
+          install: false
+      - name: Check OpenTofu
+        if: hashFiles('infra/*/plan/*.tf') != ''
+        run: |
+          tofu=$(mise x aqua:opentofu/opentofu@1.13.11 -- which tofu)
+          for plan in infra/*/plan; do
+            [[ -d "$plan" ]] || continue
+            "$tofu" fmt -check -recursive "$plan"
+            "$tofu" -chdir="$plan" init -backend=false -input=false
+            "$tofu" -chdir="$plan" validate
+            "$tofu" -chdir="$plan" test
+          done
