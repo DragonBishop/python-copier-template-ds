@@ -1,4 +1,3 @@
-_subdirectory: template
 _answers_file: .copier-ansible.yml
 
 _skip_if_exists:

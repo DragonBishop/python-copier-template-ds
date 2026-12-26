@@ -1,4 +1,3 @@
-_subdirectory: template
 _answers_file: .copier-github-actions.yml
 
 workflows:
