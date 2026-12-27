@@ -69,14 +69,11 @@ jobs:
       - id: version
         if: ${{ steps.release.outputs.prs_created == 'true' }}
         run: echo "tag=v$(jq -r '."."' .github/.release-please-manifest.json)" >> "$GITHUB_OUTPUT"
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         if: ${{ steps.release.outputs.prs_created == 'true' }}
         with:
-          install_args: aqua:orhun/git-cliff
-      - if: ${{ steps.release.outputs.prs_created == 'true' }}
-        env:
-          TAG: ${{ steps.version.outputs.tag }}
-        run: git-cliff --tag "$TAG" -o CHANGELOG.md
+          config: .github/cliff.toml
+          args: --tag ${{ steps.version.outputs.tag }} -o CHANGELOG.md --github-repo ${{ github.repository }}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: ${{ steps.release.outputs.prs_created == 'true' }}
       - if: ${{ steps.release.outputs.prs_created == 'true' }}
@@ -94,12 +91,11 @@ jobs:
         if: ${{ steps.release.outputs.release_created }}
         with:
           fetch-depth: 0
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         if: ${{ steps.release.outputs.release_created }}
         with:
-          install_args: aqua:orhun/git-cliff
-      - if: ${{ steps.release.outputs.release_created }}
-        run: git-cliff --latest --strip all -o release-notes.md
+          config: .github/cliff.toml
+          args: --latest --strip all -o release-notes.md --github-repo ${{ github.repository }}
       - if: ${{ steps.release.outputs.release_created }}
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}

@@ -55,7 +55,7 @@ For a Python image, run `copier copy "$PWD/templates/ci-cd/containers" ../app`. 
 | [Ansible](templates/infrastructure/ansible/) | Collection under `ansible/` and a root `ansible.cfg` | `.copier-ansible.yml` |
 | [OpenTofu](templates/infrastructure/opentofu/) | Plan, test and ignore rules under `infra/` | `.copier-opentofu.yml` |
 | [Tekton](templates/ci-cd/tekton/) | Starter manifests in `tekton/tasks/` and `tekton/pipelines/` | `.copier-tekton.yml` |
-| [GitHub Actions](templates/ci-cd/github-actions/) | Selected workflows under `.github/workflows/` | `.copier-github-actions.yml` |
+| [GitHub Actions](templates/ci-cd/github-actions/) | Selected workflows and optional release configuration under `.github/` | `.copier-github-actions.yml` |
 | [Containers](templates/ci-cd/containers/) | `Containerfile`, seeded once | `.copier-containers.yml` |
 
 Ansible, OpenTofu, Tekton and container templates fill in missing files. Recopy can restore deleted examples. Use `--skip` to protect custom workflows and runners. Review `mise.toml` and `mise.lock` together.
@@ -70,6 +70,20 @@ For Tekton YAML linting alone, select `tekton`. The workflow never applies manif
 copier copy "$PWD/templates/ci-cd/tekton" ../pipelines
 copier copy -d 'workflows=["tekton"]' "$PWD/templates/ci-cd/github-actions" ../pipelines
 ```
+
+### Ansible releases
+
+Run `ansible-playbook <namespace>.<collection>.site` from the project root. Copier keeps an existing `ansible.cfg`. If you have one, add `ansible` to `collections_path` under `[defaults]`.
+
+Python projects with `releases` enabled already have the release workflow. For a standalone collection, select `releases` in the GitHub Actions template and [configure the GitHub App](#github-actions).
+
+```sh
+copier copy -d 'workflows=["infrastructure","releases"]' "$PWD/templates/ci-cd/github-actions" ../demo
+```
+
+On a release PR, release-please updates each collection’s `galaxy.yml` to the repository version. Git-cliff writes `CHANGELOG.md` at the root and beside each `galaxy.yml`. Each collection log covers its own directory and the shared `ansible.cfg`.
+
+The standalone template preserves existing release files. If you maintain a custom release workflow, merge the collection changes into it manually.
 
 ### Refreshing a standalone template
 

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "{{ 'python' if module_name is defined else 'simple' }}",
+  "include-component-in-tag": false,
+  "skip-changelog": true,
+  "bump-minor-pre-major": true,
+  "extra-files": [
+{%- if module_name is defined %}
+    "src/{{ module_name }}/__init__.py",
+{%- endif %}
+    {
+      "type": "yaml",
+      "path": "ansible/ansible_collections/*/*/galaxy.yml",
+      "glob": true,
+      "jsonpath": "$.version"
+    }
+  ],
+  "packages": {
+    ".": {}
+  }
+}
