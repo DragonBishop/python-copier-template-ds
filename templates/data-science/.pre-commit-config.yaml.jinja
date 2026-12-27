@@ -8,20 +8,17 @@ repos:
         args: [--allow-multiple-documents]
     -   id: check-merge-conflict
 -   repo: https://github.com/astral-sh/ruff-pre-commit
-    # Ruff version.
     rev: v0.17.7
     hooks:
-      # Run the linter.
     -   id: ruff-check
         types_or: [python, pyi{% if 'notebooks' in structure %}, jupyter{% endif %}]
-        # Run the formatter.
     -   id: ruff-format
         types_or: [python, pyi{% if 'notebooks' in structure %}, jupyter{% endif %}]{% if 'rumdl' in tooling %}
 -   repo: https://github.com/rvben/rumdl-pre-commit
     rev: v0.4.2
     hooks:
-      - id: rumdl      # Lint only (fails on issues)
-      - id: rumdl-fmt  # Auto-format and fail if issues remain{% endif %}
+      - id: rumdl
+      - id: rumdl-fmt{% endif %}
 -   repo: local
     hooks:
 {%- if 'mise' in task_runner %}

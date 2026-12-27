@@ -125,11 +125,11 @@ Switch an existing project to mise with `copier update --trust --defaults -d 'ta
 
 ### Local checks
 
-Setup installs [prek](https://github.com/j178/prek) hooks for file hygiene, Ruff and lockfile updates. With notebooks enabled, [nbwipers](https://github.com/felixgwilliams/nbwipers) strips outputs on commit.
+Setup installs [prek](https://github.com/j178/prek) hooks for file hygiene, Ruff and lockfile updates. With notebooks enabled, [nbwipers](https://github.com/felixgwilliams/nbwipers) strips outputs on commit. Optional Markdown checks skip `CHANGELOG.md`, `license.md`, `LICENSE.md` and `reports/REPORT.md`.
 
 ### GitHub Actions
 
-`lint.yml` runs Ruff. `tests.yml` checks lockfiles and runs pytest and optional Bats tests. Neither workflow invokes prek.
+`lint.yml` runs Ruff and optional rumdl. `tests.yml` checks lockfiles and runs pytest and optional Bats tests. Neither workflow invokes prek.
 
 For `releases`, install a GitHub App on the generated repository with read and write access to Contents and Pull requests. Set the repository secrets `RELEASE_PLEASE_APP_CLIENT_ID` and `RELEASE_PLEASE_APP_PRIVATE_KEY`. The workflow uses [release-please](https://github.com/googleapis/release-please) for versioning and [git-cliff](https://github.com/orhun/git-cliff) to update `CHANGELOG.md` on release PRs.
 

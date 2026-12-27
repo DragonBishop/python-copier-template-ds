@@ -69,7 +69,7 @@ strip-kernel-info = true
 {% if 'rumdl' in tooling %}
 [tool.rumdl]
 disable = ["MD013"]
-exclude = ["CHANGELOG.md"]
+exclude = ["CHANGELOG.md", "license.md", "LICENSE.md", "**/reports/REPORT.md"]
 
 [tool.rumdl.MD024]
 siblings-only = true

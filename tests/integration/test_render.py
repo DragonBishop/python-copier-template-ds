@@ -64,9 +64,38 @@ def test_runner_files(variant, answers):
     assert not list(variant.rglob("check.sh"))
 
 
+def test_local_hooks(variant, answers):
+    hooks = (variant / ".pre-commit-config.yaml").read_text()
+    assert "ruff-check" in hooks
+    assert "pytest" not in hooks
+    assert ("rumdl" in hooks) == ("rumdl" in answers["tooling"])
+    for script in (variant / "tests/bats").glob("*.bats"):
+        assert "prek" not in script.read_text()
+
+
 def test_workflow_selection(variant, answers):
-    workflow = variant / ".github/workflows/tests.yml"
-    assert workflow.is_file() == ("github_actions" in answers["tooling"])
+    workflows = variant / ".github/workflows"
+    enabled = "github_actions" in answers["tooling"]
+    lint = workflows / "lint.yml"
+    tests = workflows / "tests.yml"
+    assert lint.is_file() == enabled
+    assert tests.is_file() == enabled
+    if enabled:
+        check_lint_workflow(lint.read_text(), answers["tooling"])
+        check_test_workflow(tests.read_text())
+
+
+def check_lint_workflow(commands, tooling):
+    assert "ruff check" in commands
+    assert ("rumdl" in commands) == ("rumdl" in tooling)
+    assert "pytest" not in commands
+    assert "prek" not in commands
+
+
+def check_test_workflow(commands):
+    assert "pytest" in commands
+    assert "ruff" not in commands
+    assert "prek" not in commands
 
 
 def test_project_renovate(variant, answers):
@@ -95,3 +124,13 @@ def test_tool_locks(render, run, just, bats, rumdl):
     locked = tomllib.loads((project / "mise.lock").read_text())["tools"]
     assert pins.keys() == locked.keys()
     run(project, "mise", "lock", "--check")
+
+
+@pytest.mark.parametrize("runners", [["just"], ["mise"], ["just", "mise"]])
+def test_ci_installs_tools_directly(render, runners):
+    project = render(task_runner=runners, tooling=["github_actions", "bats"])
+    workflow = (project / ".github/workflows/tests.yml").read_text()
+    assert "astral-sh/setup-uv@" in workflow
+    assert ("jdx/mise-action@" in workflow) == ("mise" in runners)
+    assert ("mise lock --check" in workflow) == ("mise" in runners)
+    assert ("rust-just" in workflow) == ("just" in runners)
