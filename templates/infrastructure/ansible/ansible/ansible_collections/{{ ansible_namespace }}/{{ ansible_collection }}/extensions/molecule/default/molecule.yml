@@ -1,0 +1,10 @@
+---
+prerun: false
+ansible:
+  cfg:
+    defaults:
+      collections_path: ${MOLECULE_PROJECT_DIRECTORY}/../../..
+scenario:
+  test_sequence:
+    - converge
+    - idempotence

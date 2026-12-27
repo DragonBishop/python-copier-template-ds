@@ -47,10 +47,12 @@ def test_opentofu_checks_leave_no_state(project, render, run):
     assert not list(project.rglob("*.tfstate"))
 
 
-def test_ansible_syntax_check(ansible_project, run):
+def test_ansible_checks_run_molecule(ansible_project, run):
     pattern = "ansible/ansible_collections/*/*/playbooks/site.yml"
     script = check_script(ansible_project, pattern, "astral-sh/setup-uv")
-    run(ansible_project, "bash", "-e", "-c", script)
+    result = run(ansible_project, "bash", "-e", "-c", script)
+    assert "local.project.example" in result.stdout
+    assert "idempotence" in result.stdout
 
 
 def test_playbook_runs_from_repository_root(ansible_project, run):
