@@ -128,3 +128,14 @@ def test_recopy_preserves_starter_files(render, tmp_path):
             quiet=True,
         )
         assert path.read_text() == "local edits"
+
+
+def test_standalone_releases_preserve_python_release_files(render):
+    project = render(tooling=["github_actions", "releases"])
+    before = snapshot(project / ".github")
+    render(
+        "ci-cd/github-actions", dest=project, workflows=["infrastructure", "releases"]
+    )
+    after = snapshot(project / ".github")
+    assert after.pop("workflows/infrastructure.yml")
+    assert after == before

@@ -1,3 +1,4 @@
+{% raw -%}
 [changelog]
 body = """
 {%- set repo = "https://github.com/" ~ remote.github.owner ~ "/" ~ remote.github.repo %}
@@ -63,3 +64,4 @@ commit_parsers = [
     { message = '^(chore|ci|build)', group = "<!-- 6 -->⚙️ Miscellaneous Tasks" },
     { message = '^revert', group = "<!-- 7 -->◀️ Revert" },
 ]
+{% endraw -%}

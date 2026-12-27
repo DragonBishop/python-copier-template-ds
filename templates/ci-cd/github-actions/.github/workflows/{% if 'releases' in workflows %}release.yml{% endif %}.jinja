@@ -1,3 +1,4 @@
+{% raw -%}
 name: release
 
 on:
@@ -75,12 +76,32 @@ jobs:
         with:
           config: .github/cliff.toml
           args: --tag ${{ steps.version.outputs.tag }} -o CHANGELOG.md --github-repo ${{ github.repository }}
-      - if: ${{ steps.release.outputs.prs_created == 'true' }}
+      - name: Generate collection changelogs
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
+          for galaxy in ansible/ansible_collections/*/*/galaxy.yml; do
+            [[ -f "$galaxy" ]] || continue
+            collection=${galaxy%/*}
+            "$RUNNER_TEMP/git-cliff/bin/git-cliff" --config .github/cliff.toml \
+              --tag "$TAG" --github-repo "$GITHUB_REPOSITORY" \
+              --include-path "$collection/**" --include-path ansible.cfg \
+              --include-path .github/.release-please-manifest.json \
+              --include-path .release-please-manifest.json \
+              -o "$collection/CHANGELOG.md"
+            git add -- "$collection/CHANGELOG.md"
+          done
+      - name: Commit changelogs
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git add CHANGELOG.md
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add CHANGELOG.md
-          git commit -m "docs: regenerate changelog for ${{ steps.version.outputs.tag }}" || exit 0
+          git commit -m "docs: regenerate changelog for $TAG"
           git push
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ steps.release.outputs.release_created }}
@@ -96,3 +117,4 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           TAG: ${{ steps.release.outputs.tag_name }}
         run: gh release edit "$TAG" --notes-file release-notes.md
+{% endraw -%}
