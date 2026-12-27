@@ -26,9 +26,11 @@ def test_actions_checks(render, run, component, monkeypatch):
     assert list(project.glob(pattern))
     setup, check = [s for s in steps if s.get("if") == f"hashFiles('{pattern}') != ''"]
     assert setup["uses"].startswith(f"{tool}@")
-    run(project, "bash", "-e", "-c", check["run"])
+    result = run(project, "bash", "-e", "-c", check["run"])
     assert not list(project.rglob("*.tfstate"))
     if component == "ansible":
+        assert "local.project.example" in result.stdout
+        assert "idempotence" in result.stdout
         run(
             project,
             "uvx",
