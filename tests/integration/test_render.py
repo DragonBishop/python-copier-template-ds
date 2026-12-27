@@ -49,6 +49,8 @@ def test_variant(variant):
     )
     for path in ("ansible", "ansible.cfg", "infra"):
         assert not (variant / path).exists()
+    assert (variant / "LICENSE").read_text().startswith("MIT License")
+    assert "## License" not in (variant / "README.md").read_text()
     runners = answers["task_runner"]
     tooling = answers["tooling"]
     assert not list(variant.rglob("check.sh"))
