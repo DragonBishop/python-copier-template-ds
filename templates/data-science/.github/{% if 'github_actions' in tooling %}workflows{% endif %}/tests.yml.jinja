@@ -55,7 +55,7 @@ jobs:
 {%- endif %}
           uv lock --check
       - name: Install the project
-        run: uv sync --all-extras --all-groups --locked
+        run: uv sync --all-extras --locked
       - name: unit tests
         run: |
           set -o pipefail && \

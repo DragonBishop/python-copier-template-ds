@@ -56,8 +56,21 @@ def test_variant(variant):
         path = variant / file
         assert path.is_file() == (runner in runners)
 
-    workflow = variant / ".github/workflows/tests.yml"
-    assert workflow.is_file() == ("github_actions" in tooling)
+    hooks = (variant / ".pre-commit-config.yaml").read_text()
+    assert "ruff-check" in hooks and "pytest" not in hooks
+    assert ("rumdl" in hooks) == ("rumdl" in tooling)
+    workflows = variant / ".github/workflows"
+    lint, tests = workflows / "lint.yml", workflows / "tests.yml"
+    assert lint.is_file() == tests.is_file() == ("github_actions" in tooling)
+    if "github_actions" in tooling:
+        lint_commands = lint.read_text()
+        test_commands = tests.read_text()
+        assert "ruff check" in lint_commands and "pytest" not in lint_commands
+        assert ("rumdl" in lint_commands) == ("rumdl" in tooling)
+        assert "pytest" in test_commands and "ruff" not in test_commands
+        assert "prek" not in lint_commands + test_commands
+    for script in (variant / "tests/bats").glob("*.bats"):
+        assert "prek" not in script.read_text()
     if "renovate" in tooling:
         assert (
             json.loads((variant / ".github/renovate.json").read_text())["copier"][

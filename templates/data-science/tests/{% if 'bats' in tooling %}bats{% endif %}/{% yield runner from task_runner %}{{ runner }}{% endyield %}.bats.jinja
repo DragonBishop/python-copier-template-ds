@@ -1,6 +1,5 @@
 {%- set install = 'mise run packages' if runner == 'mise' else 'just install' -%}
 #!/usr/bin/env bats
-# Runs the real {{ runner }} commands in a throwaway copy of this project, never in the working tree.
 
 bats_require_minimum_version 1.5.0
 
@@ -46,28 +45,11 @@ setup() {
   {{ install }}
 }
 
-@test "setup installs a pre-commit hook that blocks a broken commit" {
-  {{ runner }} setup
-  [ "$(git symbolic-ref --short HEAD)" = main ]
-  git add -A
-  git commit -q --no-verify -m baseline
-  baseline=$(git rev-parse HEAD)
-
-  echo 'def broken(:' > src/{{ module_name }}/bats_probe.py
-  git add src/{{ module_name }}/bats_probe.py
-  run ! git commit -m broken
-  [[ "$output" == *bats_probe.py* ]]
-  [ "$(git rev-parse HEAD)" = "$baseline" ]
-
-  printf '"""Probe."""\n' > src/{{ module_name }}/bats_probe.py
-  git add src/{{ module_name }}/bats_probe.py
-  git commit -m fixed
-  [ "$(git rev-parse HEAD^)" = "$baseline" ]
-}
 {%- if 'notebooks' in structure %}
 
-@test "setup installs a git filter that strips notebook outputs" {
-  {{ runner }} setup
+@test "the notebook filter strips outputs" {
+  git init -q -b main
+  uv run nbwipers install local
   cat > notebooks/bats_probe.ipynb <<'NOTEBOOK'
 {"cells": [{"cell_type": "code", "execution_count": 7, "id": "probe", "metadata": {},
   "outputs": [{"name": "stdout", "output_type": "stream", "text": ["secret-output\n"]}],
@@ -101,19 +83,6 @@ NOTEBOOK
   run ! {{ runner }} test-cov
   [[ "$output" == *"1 failed"* ]]
 }
-{%- if runner == 'mise' %}
-
-@test "the mise hook restores a missing lockfile" {
-  git init -q -b main
-  git add mise.toml mise.lock .pre-commit-config.yaml
-  {{ install }}
-  rm mise.lock
-  run ! uv run prek run mise-lock --files mise.toml
-  [ -s mise.lock ]
-  mise lock --check
-  uv run prek run mise-lock --files mise.toml
-}
-{%- endif %}
 {%- if runner == 'mise' and 'cluster' in tooling %}
 
 @test "both publishers check the project before forwarding the pool and options" {
