@@ -6,32 +6,15 @@ lockfile_platforms = ["linux-x64"]
 "aqua:bats-core/bats-core" = "1.14.0"
 "aqua:casey/just" = "1.59.0"
 "aqua:orhun/git-cliff" = "2.14.2"
-"aqua:rvben/rumdl" = "0.4.2"
 
 [env]
 GIT_CLIFF_CONFIG = ".github/cliff.toml"
 
 # --- This repo ------------------------------------------------------------
 
-[tasks.lint]
-description = "Lint this repo's markdown, YAML and Jinja templates"
-depends = ["lint-markdown", "lint-yaml", "lint-jinja"]
-
-[tasks.lint-markdown]
-description = "Lint the markdown"
-run = "rumdl check ."
-
-[tasks.lint-yaml]
-description = "Lint the YAML"
-run = "uv run --locked yamllint ."
-
-[tasks.lint-jinja]
-description = "Lint the Jinja templates"
-run = "uv run --locked j2lint templates -i jinja-statements-delimiter single-statement-per-line jinja-statements-indentation"
-
 [tasks.format]
 description = "Fix markdown formatting"
-run = "rumdl fmt ."
+run = "uv run --locked rumdl fmt ."
 
 [tasks.check-renovate]
 description = "Check this repo's and the generated projects' Renovate configs"
