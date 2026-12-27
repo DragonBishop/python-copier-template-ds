@@ -1,0 +1,13 @@
+_answers_file: .copier-opentofu.yml
+
+_skip_if_exists:
+  - infra/**
+
+module_name:
+  type: str
+  help: Plan directory name
+  default: example
+  validator: >-
+    {% if not (module_name | regex_search('^[a-z_][a-z0-9_]*$')) %}
+    Use a snake_case name.
+    {% endif %}

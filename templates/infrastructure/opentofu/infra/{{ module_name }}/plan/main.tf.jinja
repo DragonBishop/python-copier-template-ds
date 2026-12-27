@@ -1,0 +1,8 @@
+variable "project" {
+  type    = string
+  default = "{{ module_name }}"
+}
+
+output "project" {
+  value = var.project
+}

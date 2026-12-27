@@ -1,0 +1,14 @@
+_answers_file: .copier-tooling.yml
+_exclude:
+  - copier.yml
+  - "~*"
+  - "*.py[co]"
+  - __pycache__
+  - .git
+  - .DS_Store
+  - .svn
+  - /runners.yml
+  - /tools
+  - /tools.lock
+---
+!include runners.yml

@@ -1,0 +1,9 @@
+# {{ ansible_namespace }}.{{ ansible_collection }}
+
+[The playbook](playbooks/site.yml) runs the [example role](roles/example/tasks/main.yml) on localhost. Run it from the repository root with Ansible installed.
+
+```sh
+ansible-playbook {{ ansible_namespace }}.{{ ansible_collection }}.site
+```
+
+If you maintain your own `ansible.cfg`, include `ansible` in `[defaults]` → `collections_path`.

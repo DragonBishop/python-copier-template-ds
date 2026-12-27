@@ -1,0 +1,80 @@
+name: tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    # Release PRs start with a version-only push
+    paths-ignore:
+      - .github/.release-please-manifest.json
+      - src/*/__init__.py
+permissions:
+  contents: read
+
+jobs:
+{%- if 'releases' in tooling %}
+  release-only:
+    {% raw %}if: ${{ github.event_name == 'pull_request' }}{% endraw %}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      {% raw %}skip: ${{ steps.files.outputs.skip }}{% endraw %}
+    steps:
+      - id: files
+        env:
+          {% raw %}GH_TOKEN: ${{ github.token }}{% endraw %}
+          {% raw %}PR: ${{ github.event.pull_request.number }}{% endraw %}
+          RELEASE_FILES: '\.github/\.release-please-manifest\.json|CHANGELOG\.md|src/{{ module_name }}/__init__\.py'
+        run: |
+          other_files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' | grep -v -x -E "$RELEASE_FILES" || true)
+          echo "skip=$([ -z "$other_files" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+{%- endif %}
+  tests:
+{%- if 'releases' in tooling %}
+    needs: release-only
+    {% raw %}if: ${{ !cancelled() && needs.release-only.outputs.skip != 'true' }}{% endraw %}
+{%- endif %}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+{%- if 'mise' in task_runner %}
+      - name: Install mise
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install: false
+{%- endif %}
+      - name: "Set up Python"
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: ".python-version"
+      - name: Check lockfiles
+        run: |
+{%- if 'mise' in task_runner %}
+          mise lock --check
+{%- endif %}
+          uv lock --check
+      - name: Install the project
+        run: uv sync --all-extras --locked
+      - name: unit tests
+        run: |
+          set -o pipefail && \
+          uv run pytest --cov=src/{{ module_name }} --cov-report=term-missing:skip-covered --junitxml=pytest.xml \
+          | tee pytest-coverage.txt
+{%- if 'bats' in tooling %}
+      - name: Install Bats
+        run: sudo apt-get update && sudo apt-get install -y bats
+{%- if 'just' in task_runner %}
+      - name: Install just
+        run: uv tool install rust-just==1.59.0
+{%- endif %}
+      - name: bats tests
+        run: bats tests/bats
+{%- endif %}
+      - name: Pytest coverage comment
+        uses: MishaKav/pytest-coverage-comment@4cfb48edc8f875ac019afdcfd97c48d78ad2b723 # v1.13.1
+        continue-on-error: true
+        with:
+          pytest-coverage-path: ./pytest-coverage.txt
+          junitxml-path: ./pytest.xml

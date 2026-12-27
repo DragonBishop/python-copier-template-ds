@@ -1,0 +1,31 @@
+repos:
+  - repo: local
+    hooks:
+      - id: rumdl
+        name: Lint Markdown
+        language: system
+        entry: uv run --locked rumdl check
+        files: '\.md$'
+        exclude: ^CHANGELOG\.md$
+      - id: yamllint
+        name: Lint YAML
+        language: system
+        entry: uv run --locked yamllint -d relaxed
+        files: '\.ya?ml$'
+      - id: j2lint
+        name: Lint Jinja
+        language: system
+        entry: >-
+          uv run --locked j2lint -i jinja-statements-delimiter
+          single-statement-per-line jinja-statements-indentation --
+        files: '\.jinja$'
+      - id: ruff-check
+        name: Lint Python
+        language: system
+        entry: uv run --locked ruff check
+        types: [python]
+      - id: ruff-format
+        name: Check Python formatting
+        language: system
+        entry: uv run --locked ruff format --check
+        types: [python]

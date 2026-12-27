@@ -1,0 +1,5 @@
+_answers_file: .copier-tekton.yml
+
+_skip_if_exists:
+  - tekton/tasks/check-file.yaml
+  - tekton/pipelines/check-source.yaml

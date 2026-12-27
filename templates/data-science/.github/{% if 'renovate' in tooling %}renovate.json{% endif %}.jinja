@@ -1,0 +1,40 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommits", ":semanticCommitTypeAll(build)", "helpers:pinGitHubActionDigests"],
+  "schedule": ["before 6am on monday"],
+  "timezone": "America/New_York",
+  "separateMajorMinor": false,
+  "commitBodyTable": true,
+  "minimumReleaseAge": "7 days",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on the first day of the month"]
+  },
+  "pre-commit": {
+    "enabled": true
+  },
+  "copier": {
+    "enabled": false
+  },
+  "packageRules": [
+    {
+      "description": "Group tooling updates, including majors and digests",
+      "matchPackageNames": ["*"],
+      "groupName": "tooling"
+    },
+    {
+      "description": "Update base dependencies and template workflows with copier update",
+      "matchJsonata": [
+        "depName in ['ipykernel', 'nbwipers', 'prek', 'pytest', 'pytest-cov', 'ruff', 'pre-commit/pre-commit-hooks', 'astral-sh/ruff-pre-commit', 'rvben/rumdl-pre-commit']",
+        "packageFile in ['.github/workflows/lint.yml', '.github/workflows/tests.yml', '.github/workflows/release.yml', '.github/workflows/semgrep.yml', '.github/workflows/publish.yml', '.github/workflows/image.yml']"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Python patch releases only; move to a new 3.x by hand once deps support it",
+      "matchDepNames": ["python"],
+      "matchUpdateTypes": ["minor", "major"],
+      "enabled": false
+    }
+  ]
+}

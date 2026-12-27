@@ -1,0 +1,18 @@
+_answers_file: .copier-github-actions.yml
+
+_skip_if_exists:
+  - .github/.release-please-manifest.json
+  - .github/release-please-config.json
+  - .github/cliff.toml
+  - .github/workflows/release.yml
+
+workflows:
+  type: str
+  multiselect: true
+  help: GitHub Actions workflows
+  choices:
+    Ansible and OpenTofu checks: infrastructure
+    Tekton manifest linting: tekton
+    Release PRs and changelogs: releases
+  default: [infrastructure]
+  validator: "{% if not workflows %}Choose at least one workflow.{% endif %}"

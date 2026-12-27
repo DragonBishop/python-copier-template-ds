@@ -1,0 +1,36 @@
+# {{ project_name }}
+
+## Setup
+
+```sh
+{% if 'mise' in task_runner -%}
+mise trust
+mise install
+{% endif -%}
+{{ task_runner | first }} setup
+```
+
+Setup installs `src/{{ module_name }}/` in editable mode and configures Git hooks. Run Python commands with `uv run`. Commit `uv.lock`{% if 'mise' in task_runner %} and `mise.lock`{% endif %} after dependency changes.
+
+## Data
+
+Keep local datasets in `data/`. Git ignores everything there except `.gitignore` and `README.md`.
+{% if 'notebooks' in structure %}
+Clean and validate the data in [the processing notebook](notebooks/data-processing-notebook.ipynb), then explore it in [the analysis notebook](notebooks/data-analysis-notebook.ipynb).
+{% endif -%}
+{% if 'reports' in structure %}
+Record data changes in the [cleaning log](reports/cleaning-log.md) and findings in the [report](reports/REPORT.md).
+{% endif -%}
+{% if 'semgrep' in tooling %}
+## Security scanning
+
+[Semgrep](https://semgrep.dev) scans pull requests and pushes to `main`. Set the `SEMGREP_APP_TOKEN` repository secret with `gh secret set SEMGREP_APP_TOKEN`.
+{% endif -%}
+{% if 'releases' in tooling %}
+## Releases
+
+Use [Conventional Commits](https://www.conventionalcommits.org/). Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
+{% if 'image' in tooling %}
+Each release publishes `ghcr.io/<owner>/<repository>:<version>`. The image runs as UID 1000 with `/app/.venv/bin` on `PATH`. Check package visibility before sharing the image.
+{% endif -%}
+{% endif -%}

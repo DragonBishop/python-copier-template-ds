@@ -1,0 +1,9 @@
+"""Check the installed package."""
+
+from importlib import import_module
+from importlib.metadata import version
+
+
+def test_package_version():
+    name = "{{ module_name }}"
+    assert import_module(name).__version__ == version(name)

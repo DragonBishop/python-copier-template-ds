@@ -14,16 +14,16 @@
     "enabled": false
   },
   "github-actions": {
-    "managerFilePatterns": ["/^template/\\.github/.+\\.ya?ml(\\.jinja|\\{% endif %\\})?$/"]
+    "managerFilePatterns": ["/^templates/(?:data-science|ci-cd/github-actions)/\\.github/.+\\.ya?ml(\\.jinja|\\{% endif %\\})?$/"]
   },
   "dockerfile": {
-    "managerFilePatterns": ["/^template/.*Containerfile.*\\.jinja$/"]
+    "managerFilePatterns": ["/^templates/ci-cd/containers/Containerfile.*\\.jinja$/"]
   },
   "customManagers": [
     {
       "description": "PyPI pins in the template pyproject (\"pkg>=X.Y.Z\")",
       "customType": "regex",
-      "managerFilePatterns": ["/^template/pyproject\\.toml\\.jinja$/"],
+      "managerFilePatterns": ["/^templates/data-science/pyproject\\.toml\\.jinja$/"],
       "matchStrings": ["\"(?<depName>[A-Za-z0-9_.-]+)>=(?<currentValue>[0-9][^\",]*)\""],
       "datasourceTemplate": "pypi",
       "versioningTemplate": "pep440"
@@ -31,7 +31,7 @@
     {
       "description": "pre-commit hook revs in the template",
       "customType": "regex",
-      "managerFilePatterns": ["/^template/\\.pre-commit-config\\.yaml\\.jinja$/"],
+      "managerFilePatterns": ["/^templates/data-science/\\.pre-commit-config\\.yaml\\.jinja$/"],
       "matchStrings": ["repo: https://github\\.com/(?<depName>\\S+)\\s*\\n(?:\\s*#.*\\n)*\\s*rev: (?<currentValue>\\S+)"],
       "datasourceTemplate": "github-tags"
     },

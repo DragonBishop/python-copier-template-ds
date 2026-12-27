@@ -6,32 +6,15 @@ lockfile_platforms = ["linux-x64"]
 "aqua:bats-core/bats-core" = "1.14.0"
 "aqua:casey/just" = "1.59.0"
 "aqua:orhun/git-cliff" = "2.14.2"
-"aqua:rvben/rumdl" = "0.4.2"
 
 [env]
 GIT_CLIFF_CONFIG = ".github/cliff.toml"
 
 # --- This repo ------------------------------------------------------------
 
-[tasks.lint]
-description = "Lint this repo's markdown, YAML and Jinja templates"
-depends = ["lint-markdown", "lint-yaml", "lint-jinja"]
-
-[tasks.lint-markdown]
-description = "Lint the markdown"
-run = "rumdl check ."
-
-[tasks.lint-yaml]
-description = "Lint the YAML"
-run = "uv run --locked yamllint ."
-
-[tasks.lint-jinja]
-description = "Lint the Jinja templates"
-run = "uv run --locked j2lint template -i jinja-statements-delimiter single-statement-per-line jinja-statements-indentation"
-
 [tasks.format]
 description = "Fix markdown formatting"
-run = "rumdl fmt ."
+run = "uv run --locked rumdl fmt ."
 
 [tasks.check-renovate]
 description = "Check this repo's and the generated projects' Renovate configs"
@@ -40,108 +23,14 @@ run = '''
 set -euo pipefail
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-cp template/.github/*renovate.json* "$scratch/renovate.json"
-npx --yes --package renovate -- renovate-config-validator --strict .github/renovate.json "$scratch/renovate.json"
+uv run --locked copier copy --quiet --trust --skip-tasks --defaults --vcs-ref HEAD \
+  -d project_name="Renovate Test" "$PWD" "$scratch/project"
+npx --yes --package renovate -- renovate-config-validator --strict .github/renovate.json "$scratch/project/.github/renovate.json"
 '''
 
 [tasks.changelog]
 description = "Show the changelog entries the next release will get"
 run = "git-cliff --unreleased --strip all"
-
-# --- Testing the template -------------------------------------------------
-
-[tasks.clean]
-description = "Delete the rendered variants"
-run = "rm -rf .ctt"
-
-[tasks.render]
-description = "Render every ctt.toml variant into a fresh .ctt/"
-depends = ["clean"]
-run = "uv run --locked ctt"
-
-[tasks.test-locks]
-description = "Check every combination of generated Mise tools"
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-scratch=$(mktemp -d)
-trap 'rm -rf "$scratch"' EXIT
-for runners in '["mise"]' '["just","mise"]'; do
-  for tooling in '[]' '["bats"]' '["rumdl"]' '["bats","rumdl"]'; do
-    project=$(mktemp -d "$scratch/project.XXXXXX")
-    uv run --locked copier copy --quiet --trust --skip-tasks --defaults --vcs-ref HEAD \
-      -d project_name="Lock Test" -d "task_runner=$runners" -d "tooling=$tooling" "$PWD" "$project"
-    MISE_TRUSTED_CONFIG_PATHS="$project" mise -C "$project" lock --check
-  done
-done
-'''
-
-[tasks.test]
-description = "Render every variant, then lint and test them in parallel"
-depends = ["render", "test-locks"]
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-tasks=()
-for dir in .ctt/*/; do
-  tasks+=(::: test-project "$dir")
-done
-MISE_TASK_OUTPUT=keep-order mise "${tasks[@]:1}"
-'''
-
-[tasks.test-project]
-description = "Lint and test one generated project"
-usage = 'arg "<dir>" help="Generated project"'
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-cd "$usage_dir"
-if [ -f mise.toml ]; then
-  MISE_TRUSTED_CONFIG_PATHS="$PWD" mise lock --check
-fi
-uv sync --group lint
-uv lock --check
-uv run ruff format --check --diff .
-uv run ruff check .
-uv sync --all-extras --all-groups
-uv run pytest
-if [ -d tests/bats ]; then
-  [ -d .git ] || git init -q -b main
-  bats tests/bats
-fi
-'''
-
-[tasks.test-update]
-description = "Check that a project from the latest release updates to this working tree and can add cluster tasks"
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-tag=$(git describe --tags --abbrev=0)
-scratch=$(mktemp -d)
-trap 'rm -rf "$scratch"' EXIT
-project="$scratch/project"
-uv run --locked copier copy --quiet --trust --skip-tasks --defaults --vcs-ref "$tag" \
-  -d project_name="Update Test" \
-  -d 'structure=["data", "visualization", "features", "models", "notebooks", "reports"]' \
-  -d 'tooling=["github_actions", "releases", "rumdl", "renovate", "semgrep", "pypi", "image", "bats"]' \
-  "$PWD" "$project"
-git -C "$project" init -q -b main
-git -C "$project" add -A
-git -C "$project" -c user.name=test -c user.email=test@example.invalid commit -qm "copy $tag"
-uv run --locked copier update --quiet --trust --skip-tasks --defaults --vcs-ref HEAD --conflict inline \
-  -d 'task_runner=["just", "mise"]' \
-  -d 'tooling=["github_actions", "releases", "rumdl", "renovate", "semgrep", "pypi", "image", "bats", "cluster"]' "$project"
-conflicts=$(git -C "$project" diff --name-only --diff-filter=U)
-if [ -n "$conflicts" ]; then
-  printf 'Updating a %s project conflicts in:\n%s\n' "$tag" "$conflicts" >&2
-  exit 1
-fi
-MISE_TRUSTED_CONFIG_PATHS="$project" mise -C "$project" lock --check
-for task in cluster-check publish-flow publish-ml; do
-  grep -Fxq "[tasks.$task]" "$project/mise.toml"
-done
-echo "A $tag project updates to this working tree without conflicts."
-'''
 
 # --- Generated projects ---------------------------------------------------
 

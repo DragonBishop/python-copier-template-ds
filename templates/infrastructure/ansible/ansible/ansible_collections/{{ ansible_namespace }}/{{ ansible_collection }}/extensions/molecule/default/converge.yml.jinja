@@ -1,0 +1,3 @@
+---
+- name: Run the collection playbook
+  ansible.builtin.import_playbook: {{ ansible_namespace }}.{{ ansible_collection }}.site

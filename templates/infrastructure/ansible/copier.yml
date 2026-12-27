@@ -1,0 +1,32 @@
+_answers_file: .copier-ansible.yml
+
+_skip_if_exists:
+  - ansible.cfg
+  - ansible/**
+
+project_name:
+  type: str
+  help: Project name
+  default: Automation
+  validator: >-
+    {% if not (project_name | regex_search('^[A-Za-z0-9]+( [A-Za-z0-9]+)*$')) %}
+    Use letters, digits and spaces.
+    {% endif %}
+
+ansible_namespace:
+  type: str
+  help: Ansible collection namespace
+  default: local
+  validator: >-
+    {% if not (ansible_namespace | regex_search('^[a-z][a-z0-9_]+$')) %}
+    Use at least two lowercase letters, digits or underscores, starting with a letter.
+    {% endif %}
+
+ansible_collection:
+  type: str
+  help: Ansible collection name
+  default: project
+  validator: >-
+    {% if not (ansible_collection | regex_search('^[a-z][a-z0-9_]*$')) %}
+    Use lowercase letters, digits or underscores, starting with a letter.
+    {% endif %}
