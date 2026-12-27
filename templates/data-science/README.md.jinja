@@ -15,65 +15,22 @@ Setup installs `src/{{ module_name }}/` in editable mode and configures Git hook
 ## Data
 
 Keep local datasets in `data/`. Git ignores everything there except `.gitignore` and `README.md`.
-
-{% if 'notebooks' in structure -%}
+{% if 'notebooks' in structure %}
 Clean and validate the data in [the processing notebook](notebooks/data-processing-notebook.ipynb), then explore it in [the analysis notebook](notebooks/data-analysis-notebook.ipynb).
-
 {% endif -%}
-{% if 'reports' in structure -%}
+{% if 'reports' in structure %}
 Record data changes in the [cleaning log](reports/cleaning-log.md) and findings in the [report](reports/REPORT.md).
-
 {% endif -%}
-{% if 'cluster' in tooling -%}
-## Publish to Data Science Cluster
-
-Set `CLUSTER` to your trusted [cluster checkout](https://github.com/DragonBishop/data_science_cluster/blob/main/docs/FLOWS.md). Commit `pyproject.toml` and `uv.lock`, then push to a public GitHub branch on `origin`. Adapt these examples to your flow functions.
-
-```bash
-export CLUSTER=/path/to/data_science_cluster
-mise publish-flow {{ module_name }}-load flows/load.py:load
-mise publish-ml {{ module_name }}-train flows/train.py:train
-```
-
-Both publish commands check the project and register the pushed commit with Prefect. Pass `--cron '0 6 * * *'` for a daily run at 06:00 UTC. Omitting `--cron` clears any existing schedule.
-
-{% endif -%}
-{% if 'semgrep' in tooling -%}
+{% if 'semgrep' in tooling %}
 ## Security scanning
 
 [Semgrep](https://semgrep.dev) scans pull requests and pushes to `main`. Set the `SEMGREP_APP_TOKEN` repository secret with `gh secret set SEMGREP_APP_TOKEN`.
-
 {% endif -%}
-{% if 'releases' in tooling -%}
+{% if 'releases' in tooling %}
 ## Releases
 
 Use [Conventional Commits](https://www.conventionalcommits.org/). Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
-
-{% if 'image' in tooling -%}
+{% if 'image' in tooling %}
 Each release publishes `ghcr.io/<owner>/<repository>:<version>`. The image runs as UID 1000 with `/app/.venv/bin` on `PATH`. Check package visibility before sharing the image.
-
 {% endif -%}
 {% endif -%}
-## License
-
-MIT License
-
-Copyright (c) 2026
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.

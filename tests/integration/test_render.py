@@ -57,6 +57,11 @@ def test_python_project_excludes_infrastructure(variant, answers):
         assert not (variant / path).exists()
 
 
+def test_project_license(variant):
+    assert (variant / "LICENSE").read_text().startswith("MIT License")
+    assert "## License" not in (variant / "README.md").read_text()
+
+
 def test_runner_files(variant, answers):
     runners = answers["task_runner"]
     assert (variant / "justfile").is_file() == ("just" in runners)
