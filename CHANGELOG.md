@@ -1,3 +1,43 @@
+## [3.0.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.8.0...v3.0.0) - 2026-12-27
+
+### 🚀 Features
+
+- *(template)* Generate kebab-case filenames ([abe8734](https://github.com/DragonBishop/python-copier-template-ds/commit/abe8734a9010c5e83ae14d352ffbb306ca2de2a8))
+- *(tooling)* Add standalone just and mise runners ([b48bf36](https://github.com/DragonBishop/python-copier-template-ds/commit/b48bf36bf15425be9c6915061329ab57cab0c993))
+- *(infrastructure)* Add standalone Ansible and OpenTofu templates ([343a84a](https://github.com/DragonBishop/python-copier-template-ds/commit/343a84a809cd065eb603b4f3168c92258ccf6156))
+- *(ci)* Add standalone Actions, container and Tekton templates ([2cf3498](https://github.com/DragonBishop/python-copier-template-ds/commit/2cf3498e697587fb12c566ff3d82685b4800ac40))
+- *(releases)* Share release automation and publish Ansible changelogs ([2a7105c](https://github.com/DragonBishop/python-copier-template-ds/commit/2a7105c3fe99beeebf7264e7c511ad8580ce73f0))
+- *(ansible)* Exercise collection playbooks with Molecule in CI ([a31fbce](https://github.com/DragonBishop/python-copier-template-ds/commit/a31fbce2fe5e08c9d99579998aa2dc9412f690b6))
+
+### 📚 Documentation
+
+- Map template sources, file ownership and refresh workflows ([0664d6a](https://github.com/DragonBishop/python-copier-template-ds/commit/0664d6a45076f0376c23cbe5f9fd73d1db957a69))
+- Update project options and testing instructions ([fa9cc0a](https://github.com/DragonBishop/python-copier-template-ds/commit/fa9cc0a21a593f7775acae3a81ccbc5dc4d7c39b))
+- *(template)* Move MIT terms to LICENSE and drop the cluster walkthrough ([9352477](https://github.com/DragonBishop/python-copier-template-ds/commit/935247760251240dfa8c3015f519b03759c2cc2c))
+
+### ♻️ Refactor
+
+- *(tooling)* Share Python settings and runner questions ([05b423c](https://github.com/DragonBishop/python-copier-template-ds/commit/05b423c4582e5b308d7fa36ee4e0e6b8b2b65cbf))
+- *(tooling)* Share just recipes, mise tasks and tool locks ([65ba7bf](https://github.com/DragonBishop/python-copier-template-ds/commit/65ba7bf9b23e558258981b90cf408e6aade4c33c))
+- *(ci)* Share workflow and container sources ([c25e07d](https://github.com/DragonBishop/python-copier-template-ds/commit/c25e07d4ba75929060f43a56b7bf8e85bb7b57dc))
+- *(template)* Clarify project setup and validate rendered Renovate config ([51ca259](https://github.com/DragonBishop/python-copier-template-ds/commit/51ca25934561e776b1a8cad5ccbe7571f8fd03d4))
+- *(templates)* Consolidate project and standalone sources under templates ([ecc05eb](https://github.com/DragonBishop/python-copier-template-ds/commit/ecc05eb0f8bcb06ff3aa0f7e4fa6958b11485dad))
+- *(template)* Separate lint, test and local hook checks ([c02047c](https://github.com/DragonBishop/python-copier-template-ds/commit/c02047c7744a6588f910e3a010a58f8828daef3a))
+
+### 🧪 Testing
+
+- Set up pytest fixtures and verify generated package versions ([62911f3](https://github.com/DragonBishop/python-copier-template-ds/commit/62911f37773900a59bf54efecc76b0df06d77720))
+- Cover question defaults, ctt scenarios and tool locks ([38c2020](https://github.com/DragonBishop/python-copier-template-ds/commit/38c2020711de5d6dc6fb403520c0989e5bb10261))
+- *(integration)* Verify standalone ownership and recopy previews ([e8ced92](https://github.com/DragonBishop/python-copier-template-ds/commit/e8ced92186fb2d6d06c6a1815e85a969cb5a71e9))
+- *(integration)* Verify upgrades and preserve downstream edits ([0829797](https://github.com/DragonBishop/python-copier-template-ds/commit/08297974532ed8d07bbb7b191b7c79dd93ed3b6d))
+- *(system)* Exercise generated projects, pipelines and containers ([448ce53](https://github.com/DragonBishop/python-copier-template-ds/commit/448ce53494017ef7c0dd9ff64175e8c1ce4daab6))
+
+### ⚙️ Miscellaneous Tasks
+
+- Run pytest suites independently in GitHub Actions ([64ea62a](https://github.com/DragonBishop/python-copier-template-ds/commit/64ea62a41b3d8a14d7c1cc05cda69fdad1d72d0d))
+- Run linters directly and install independent local prek hooks ([1279ccd](https://github.com/DragonBishop/python-copier-template-ds/commit/1279ccda878b5c58a83d06fe84cecb35b61303f1))
+- Release 3.0.0 ([6187819](https://github.com/DragonBishop/python-copier-template-ds/commit/61878194089de452a6a2fe50d68c2f694cf37bfb))
+
 ## [2.8.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.7.0...v2.8.0) - 2026-12-23
 
 ### 🚀 Features
