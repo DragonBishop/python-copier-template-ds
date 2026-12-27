@@ -143,6 +143,6 @@ When releases are enabled, use [Conventional Commits](https://www.conventionalco
 
 Give each standalone template its own answers file. Add its paths to the [ownership table](#file-ownership) and cover them in the [composition tests](tests/integration/test_composition.py).
 
-[CI](.github/workflows/test-template.yml) runs unit, integration and system tests. The [ctt scenarios](ctt.toml) define the generated projects.
+[CI](.github/workflows/test-template.yml) runs unit, integration and system tests. The [ctt scenarios](ctt.toml) define the generated projects. The [lint workflow](.github/workflows/lint.yml) checks the template sources and a rendered Ansible collection.
 
 This project is a fork of [Felix G. Williams's template](https://github.com/felixgwilliams/python-copier-template-ds/tree/main). The notebook and report layout draws on Cookiecutter Data Science.

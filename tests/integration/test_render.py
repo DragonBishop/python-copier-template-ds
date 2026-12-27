@@ -126,6 +126,17 @@ def test_tool_locks(render, run, just, bats, rumdl):
     run(project, "mise", "lock", "--check")
 
 
+def test_markdown_exclusions(render, run):
+    project = render(structure=["reports"], tooling=["rumdl"])
+    for path in ("license.md", "reports/REPORT.md"):
+        (project / path).write_text("Plain text\n")
+    run(project, "rumdl", "check", ".")
+    run(project, "rumdl", "check", "reports/REPORT.md")
+    (project / "reports/cleaning-log.md").write_text("Plain text\n")
+    result = run(project, "rumdl", "check", ".", check=False)
+    assert result.returncode and "cleaning-log.md" in result.stdout
+
+
 @pytest.mark.parametrize("runners", [["just"], ["mise"], ["just", "mise"]])
 def test_ci_installs_tools_directly(render, runners):
     project = render(task_runner=runners, tooling=["github_actions", "bats"])
