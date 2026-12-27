@@ -19,7 +19,7 @@ Commit `.copier-answers.yml` with the project.
 
 From a clean checkout of the generated project, run `copier update --trust --defaults`. Review the diff and the [release notes](CHANGELOG.md).
 
-Copier leaves `README.md`, `data/`, `notebooks/`, `reports/`, `src/` and `tests/` at the project root untouched. It merges changes to all other template files, including `Containerfile` and the release manifest.
+Copier leaves `README.md`, `data/`, `notebooks/`, `reports/`, `src/` and `tests/` at the project root untouched. It merges changes to other template files, including the release manifest. Starting with v3, Copier also merges changes to an existing `Containerfile`.
 
 To keep custom CI workflows while updating everything else, pass the paths on each update.
 
