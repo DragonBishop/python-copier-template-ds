@@ -1,3 +1,21 @@
+## [3.0.1](https://github.com/DragonBishop/python-copier-template-ds/compare/v3.0.0...v3.0.1) - 2027-01-01
+
+### 📦 Dependencies
+
+- *(deps)* Update dependencies ([f1cc6c7](https://github.com/DragonBishop/python-copier-template-ds/commit/f1cc6c7a2c63aa33cb6acab31e5949ff885dd00a))
+  - `MishaKav/pytest-coverage-comment` v1.13.1 → v1.13.2
+  - `actions/create-github-app-token` v3.4.0 → v3.5.0
+  - `casey/just` 1.59.0 → 1.60.0
+  - `astral-sh/ruff-pre-commit` v0.17.7 → v0.17.8
+  - `busybox` 1.37.0 → 1.38.0
+  - `googleapis/release-please-action` v5.0.3 → v5.0.4
+  - `jdx/mise-action` v5.6.2 → v5.7.0
+  - `opentofu/opentofu` v1.13.11 → v1.13.13
+  - `prek` 0.6.1 → 0.6.2
+  - `ruff` 0.17.7 → 0.17.8
+  - `rvben/rumdl-pre-commit` v0.4.2 → v0.4.4
+  - `semgrep/semgrep` 1.189.0 → 1.190.0
+
 ## [3.0.0](https://github.com/DragonBishop/python-copier-template-ds/compare/v2.8.0...v3.0.0) - 2026-12-27
 
 ### 🚀 Features
