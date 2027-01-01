@@ -13,7 +13,7 @@ spec:
       readOnly: true
   steps:
     - name: check-file
-      image: busybox:1.37.0
+      image: busybox:1.38.0
       workingDir: $(workspaces.source.path)
       command: ["test"]
       args: ["-f", "$(params.path)"]

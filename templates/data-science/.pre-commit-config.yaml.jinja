@@ -8,14 +8,14 @@ repos:
         args: [--allow-multiple-documents]
     -   id: check-merge-conflict
 -   repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.7
+    rev: v0.17.8
     hooks:
     -   id: ruff-check
         types_or: [python, pyi{% if 'notebooks' in structure %}, jupyter{% endif %}]
     -   id: ruff-format
         types_or: [python, pyi{% if 'notebooks' in structure %}, jupyter{% endif %}]{% if 'rumdl' in tooling %}
 -   repo: https://github.com/rvben/rumdl-pre-commit
-    rev: v0.4.2
+    rev: v0.4.4
     hooks:
       - id: rumdl
       - id: rumdl-fmt{% endif %}

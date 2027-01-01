@@ -27,13 +27,13 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install mise for lockfile and runner tests
         if: matrix.suite != 'unit'
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           install: false
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         if: matrix.suite == 'system'
         with:
-          tofu_version: "1.13.11"
+          tofu_version: "v1.13.13"
           tofu_wrapper: false
       - name: Install system test dependencies
         if: matrix.suite == 'system'
