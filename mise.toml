@@ -4,7 +4,7 @@ lockfile_platforms = ["linux-x64"]
 
 [tools]
 "aqua:bats-core/bats-core" = "1.14.0"
-"aqua:casey/just" = "1.59.0"
+"aqua:casey/just" = "1.60.0"
 "aqua:orhun/git-cliff" = "2.14.2"
 
 [env]
